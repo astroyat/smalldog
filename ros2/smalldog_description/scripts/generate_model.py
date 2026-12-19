@@ -336,7 +336,7 @@ print("  joint limits, from the CAD ROM scan: "
       + ", ".join(f"{k} +-{v:.3f} rad ({math.degrees(v):.0f} deg)"
                   for k, v in J_LIM.items()))
 
-STANCE = {"pitch": -0.42, "knee": 1.05}                  # nominal standing angles
+STANCE = {"pitch": 0.42, "knee": -1.05}                  # nominal standing angles
 
 def joints_of(leg):
     """the leg's three joints; the last field is the SIGNED (lo, hi) limit pair in rad.
@@ -369,6 +369,11 @@ print(f"nominal stance: base {Z0*1000:.1f} mm above ground")
 # collision primitives, per link, in link coordinates (mm)
 def collisions(name, leg=None):
     if name == "base_link":
+        if getattr(R, "FLAT_CHASSIS", False):
+            return [("box", (R.FLAT_BOARD_L/2, R.FLAT_BOARD_W/2, 17.5 + R.FLAT_BOARD_T),
+                     (0, 0, 0), None),
+                    ("box", (R.ROLL_X+R.SLEEVE_LEN/2, R.ROLL_Y+13.11, R.CRADLE_Z1),
+                     (0, 0, 0), None)]
         return [("box", (R.BODY_L/2, R.BODY_W/2, (R.BODY_Z1+R.DECK_T-R.BODY_Z0)/2),
                  (0, 0, (R.BODY_Z1+R.DECK_T+R.BODY_Z0)/2), None),
                 # the two bolted hip-roll cradles, as one box across both ends.  The z

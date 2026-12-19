@@ -300,6 +300,17 @@ def urdf_inertial(mp):
             f' ixy="{ixy:.6g}" ixz="{ixz:.6g}" iyz="{iyz:.6g}"/>\n')
 
 
+def body_box_m():
+    """Body collision box (lx, ly, lz, center_z) in metres."""
+    if getattr(md, "FLAT_CHASSIS", False):
+        z_lo = -17.5 - md.FLAT_BOARD_T
+        z_hi = 17.5 + md.FLAT_BOARD_T
+        return (md.FLAT_BOARD_L / 1000.0, md.FLAT_BOARD_W / 1000.0,
+                (z_hi - z_lo) / 1000.0, (z_lo + z_hi) / 2000.0)
+    return (md.BODY_L / 1000.0, md.BODY_W / 1000.0,
+            (md.BODY_Z1 - md.BODY_Z0) / 1000.0, (md.BODY_Z0 + md.BODY_Z1) / 2000.0)
+
+
 def urdf(base_mp, legmp, rom, meshes, mesh_uri):
     def mesh(name, rz=0.0, material="printed"):
         return (f'    <visual>\n'
@@ -319,10 +330,11 @@ def urdf(base_mp, legmp, rom, meshes, mesh_uri):
          '    <inertial>', urdf_inertial(base_mp).rstrip('\n'), '    </inertial>']
     for m in md.BASE_MESHES:
         x.append(mesh(m).rstrip('\n'))
+    bx, by, bz, bcz = body_box_m()
     x += [f'    <collision>\n'
-          f'      <origin xyz="0 0 {(md.BODY_Z0 + md.BODY_Z1) / 2000.0:.6g}"/>\n'
-          f'      <geometry><box size="{md.BODY_L/1000.0:.6g} {md.BODY_W/1000.0:.6g}'
-          f' {(md.BODY_Z1 - md.BODY_Z0)/1000.0:.6g}"/></geometry>\n'
+          f'      <origin xyz="0 0 {bcz:.6g}"/>\n'
+          f'      <geometry><box size="{bx:.6g} {by:.6g}'
+          f' {bz:.6g}"/></geometry>\n'
           f'    </collision>',
           '  </link>',
           '  <link name="imu_link"/>',
@@ -487,10 +499,11 @@ def mjcf(base_mp, legmp, rom, meshes, hf=None):
     x += cam.camera_xml("      ")       # ... and the camera, which MuJoCo can render from
     for m in md.BASE_MESHES:
         x.append(f'      {vis(m, 0.0)}')
+    bx, by, bz, bcz = body_box_m()
     x.append(f'      <geom class="col" type="box" pos="0 0'
-             f' {(md.BODY_Z0 + md.BODY_Z1) / 2000.0:.6g}"'
-             f' size="{md.BODY_L/2000.0:.6g} {md.BODY_W/2000.0:.6g}'
-             f' {(md.BODY_Z1 - md.BODY_Z0)/2000.0:.6g}"/>')
+             f' {bcz:.6g}"'
+             f' size="{bx/2.0:.6g} {by/2.0:.6g}'
+             f' {bz/2.0:.6g}"/>')
 
     acts = []
     for tag, L in LEGS.items():

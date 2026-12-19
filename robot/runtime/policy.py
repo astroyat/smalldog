@@ -492,10 +492,11 @@ def main():
         print("!! no IMU: the policy is BLIND. Bench stand or hands on the robot.")
         imu = StillIMU()
     else:
-        from imu.bmi088 import BMI088, measure_bias
-        chip = BMI088(a.i2c_bus, a.acc_addr, a.gyro_addr)
+        from imu.bmi088 import measure_bias
+        from imu.mpu6050 import open_imu
+        chip, imu_name = open_imu(a.i2c_bus, acc_addr=a.acc_addr, gyro_addr=a.gyro_addr)
         chip.configure()
-        print(f"IMU: hold still {a.bias_seconds:g} s for the gyro bias ...")
+        print(f"IMU ({imu_name}): hold still {a.bias_seconds:g} s for the gyro bias ...")
         bias = measure_bias(chip, a.bias_seconds, CTRL_HZ)
         print("gyro bias rad/s: " + " ".join(f"{b:+.4f}" for b in bias))
         imu = LiveIMU(chip, bias)

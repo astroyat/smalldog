@@ -33,22 +33,22 @@
   },
   "hip_xyz_mm": {
     "fl": [
-      90.0,
+      158.0,
       36.0,
       0.0
     ],
     "fr": [
-      90.0,
+      158.0,
       -36.0,
       0.0
     ],
     "rl": [
-      -90.0,
+      -158.0,
       36.0,
       0.0
     ],
     "rr": [
-      -90.0,
+      -158.0,
       -36.0,
       0.0
     ]
@@ -149,9 +149,9 @@
   "joint_velocity_limit": 3.86,
   "joint_rate_ceiling_rad_s": 3.2783,
   "stance_rad": {
-    "pitch": -0.42,
-    "knee": 1.05
+    "pitch": 0.42,
+    "knee": -1.05
   },
   "stance_base_height_m": 0.18073992620501958,
-  "total_mass_kg": 2.5486
+  "total_mass_kg": 3.2793
 }

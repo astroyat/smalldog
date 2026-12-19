@@ -56,7 +56,7 @@ class LegKinematics:
         d = min(max(d, self.reach_min), self.reach_max - 1e-6)
         c3 = (d * d - self.l1 ** 2 - self.l2 ** 2) / (2 * self.l1 * self.l2)
         c3 = min(1.0, max(-1.0, c3))
-        q3 = math.acos(c3)                                # knee always bends one way
+        q3 = -math.acos(c3)                               # knee bends backward (-X)
         q2 = math.atan2(-u, -w) - math.atan2(self.l2 * math.sin(q3),
                                             self.l1 + self.l2 * math.cos(q3))
         return (q1, _wrap(q2), q3)

@@ -603,11 +603,12 @@ def main():
         # The walker never looks at it — the trot stays open-loop. It is logged so the run
         # can be READ: yaw from the gyro says whether it held a line, the accelerometer
         # says when the feet really land against when the gait thinks they do.
-        from imu.bmi088 import BMI088, measure_bias
+        from imu.bmi088 import measure_bias
+        from imu.mpu6050 import open_imu
         from runtime.policy import LiveIMU
-        chip = BMI088(a.i2c_bus)
+        chip, imu_name = open_imu(a.i2c_bus)
         chip.configure()
-        print(f"IMU: hold still {a.bias_seconds:g} s for the gyro bias ...")
+        print(f"IMU ({imu_name}): hold still {a.bias_seconds:g} s for the gyro bias ...")
         bias = measure_bias(chip, a.bias_seconds, a.hz)
         print("gyro bias rad/s: " + " ".join(f"{b:+.4f}" for b in bias))
         imu = LiveIMU(chip, bias)
