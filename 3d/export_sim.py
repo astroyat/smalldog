@@ -306,7 +306,7 @@ def body_boxes_m():
         return [
             (md.FLAT_BOARD_L / 1000.0, md.FLAT_BOARD_W / 1000.0,
              md.FLAT_BOARD_T / 1000.0, (17.5 + md.FLAT_BOARD_T / 2.0) / 1000.0),
-            ((md.FLAT_BOARD_L - 2.0 * md.FLAT_CRADLE_INSET) / 1000.0, 105.0 / 1000.0,
+            ((md.FLAT_BOARD_L - 2.0 * md.FLAT_CRADLE_INSET) / 1000.0, 100.0 / 1000.0,
              35.0 / 1000.0, 0.0),
         ]
     return [(md.BODY_L / 1000.0, md.BODY_W / 1000.0,

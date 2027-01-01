@@ -224,7 +224,20 @@ def part_specs():
         # `load` is ONE sleeve, the front-left.  The part carries two, but a load case is
         # one leg's reaction and splitting the traction over both bores would halve it.
         # The second sleeve unloaded is the conservative reading and the honest one.
-        "cradle_front": dict(
+        "cradle_front": (dict(
+            joint="roll",
+            pose=0.0,
+            fix=(lambda c, pts=[(md.FLAT_BOARD_L / 2.0 - dx, y) for dx, y in md.FLAT_CRADLE_HOLES]:
+                 (c[:, 2] >= 17.0) & np.logical_or.reduce(
+                     [((c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2) <= 7.0 ** 2 for px, py in pts])),
+            load=all_of(zone("x", lo=md.ROLL_X - md.SLEEVE_LEN / 2 - 2.0, hi=md.ROLL_X + md.SLEEVE_LEN / 2 + 2.0),
+                        zone("y", lo=2.0, hi=47.0), zone("z", lo=-13.0, hi=13.0)),
+            couple=(all_of(zone("x", lo=md.ROLL_X - md.SLEEVE_LEN / 2 - 2.0, hi=md.ROLL_X + md.SLEEVE_LEN / 2 + 2.0),
+                           zone("y", lo=2.0, hi=47.0), zone("z", lo=0.0, hi=13.0)),
+                    all_of(zone("x", lo=md.ROLL_X - md.SLEEVE_LEN / 2 - 2.0, hi=md.ROLL_X + md.SLEEVE_LEN / 2 + 2.0),
+                           zone("y", lo=2.0, hi=47.0), zone("z", lo=-13.0, hi=0.0))),
+            note="top M6 bolt piers clamped to single flat board, roll servo reaction into front-left bore",
+        ) if getattr(md, "FLAT_CHASSIS", False) else dict(
             joint="roll",
             pose=0.0,
             fix=zone("x", hi=md.CRADLE_X + 0.5),
@@ -239,7 +252,7 @@ def part_specs():
                     all_of(zone("x", lo=md.ROLL_X - md.SLEEVE_LEN / 2),
                            zone("y", lo=10.0), zone("z", hi=0.0))),
             note="flange bolted to the tray, roll servo reaction into the front-left bore",
-        ),
+        )),
     }
 
 def cases(mass_kg):
