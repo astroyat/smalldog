@@ -3790,6 +3790,8 @@ def main():
             print(f"  camera view: {nm:14s} up to {e:+.1f} deg, below the face band")
     a = assembly(hb, th, sh, ft)
     a.save(os.path.join(OUT, "mini_dog_assembly.step"))
+    cq.exporters.export(a.toCompound(), os.path.join(OUT, "stl", "mini_dog_assembly.stl"),
+                        tolerance=0.05, angularTolerance=0.2)
     tm = sum(r["est_mass_g"]*r["qty"] for r in rows)
     carried = (N_SERVO*SERVO_KG + BATTERY_KG + BMS_KG + ELECTRONICS_KG + LIDAR_KG
                + GPS_KG + CAMERA_KG + IMU_KG + BUCK_KG)*1000.0
