@@ -371,7 +371,7 @@ def collisions(name, leg=None):
     if name == "base_link":
         if getattr(R, "FLAT_CHASSIS", False):
             return [("box", (R.FLAT_BOARD_L/2, R.FLAT_BOARD_W/2, R.FLAT_BOARD_T/2),
-                     (0, 0, 17.5 + R.FLAT_BOARD_T/2), None),
+                     (0, 0, R.FLAT_CRADLE_TOP_Z + R.FLAT_BOARD_T/2), None),
                     ("box", (R.FLAT_BOARD_L/2 - R.FLAT_CRADLE_INSET, 50.0, 17.5),
                      (0, 0, 0), None)]
         return [("box", (R.BODY_L/2, R.BODY_W/2, (R.BODY_Z1+R.DECK_T-R.BODY_Z0)/2),

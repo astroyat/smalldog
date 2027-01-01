@@ -1893,19 +1893,20 @@ def cradle_screws():
     return h
 
 def flat_cradle(front=True):
-    """Optimized procedural hip-roll cradle (61 x 100 x 35 mm) for FLAT_CHASSIS.
-    - Solid full-height inner & outer piers around all four M6 mounting holes (no
-      cantilevered bolt tabs under the single top board), with 45-deg teardrop crowns
-      in -X (+Z_print when printed +X end-down).
-    - Exact ST3215 form-fit servo bays centered on ROLL_X with M3 thrust-clamp holes
-      through both outboard walls and a vertical central cable tunnel through the inner pier.
+    """Optimized procedural hip-roll cradle (61 x 100 x 45 mm) for FLAT_CHASSIS.
+    - Solid full-height inner & outer piers around all four M6 mounting holes rising
+      FLAT_CRADLE_TOP_RISE (10 mm) above the servo wings to z = FLAT_CRADLE_TOP_Z (27.5 mm)
+      so the hip bracket clears chassis_top through +20 deg of outward roll.
+    - Exact ST3215 form-fit servo bays centered on ROLL_X (z = -17.5..+17.5) with M3
+      thrust-clamp holes through both outboard walls and a vertical cable tunnel.
     - 45-deg chamfered outboard wing corners staying inside r < 20 mm of the roll axis
-      so the hip-roll fork clears through the full +-90 deg scan window."""
+      so the hip-roll fork clears through +-50 deg."""
     x_out = FLAT_BOARD_L / 2.0 - FLAT_CRADLE_INSET   # 187.5
     x_in  = x_out - 61.0                             # 126.5
+    z_top = FLAT_CRADLE_TOP_Z                        # 27.5
     # Center body spanning inner & outer solid M6 piers (|y| <= 21.5 clears roll fork arms)
-    s = bxc(x_in, x_out, -21.5, 21.5, -17.5, 17.5)
-    # Servo-bay wings centered on ROLL_X (length = SLEEVE_LEN = 33.0, |y| <= 50.0)
+    s = bxc(x_in, x_out, -21.5, 21.5, -17.5, z_top)
+    # Servo-bay wings centered on ROLL_X (length = SLEEVE_LEN = 33.0, |y| <= 50.0, z = +-17.5)
     wx0, wx1 = ROLL_X - SLEEVE_LEN / 2.0, ROLL_X + SLEEVE_LEN / 2.0   # 141.5 .. 174.5
     wy_out, wc = 50.0, 4.5
     wing_pts = [
@@ -1937,13 +1938,14 @@ def flat_cradle(front=True):
     # Four vertical M6 mounting holes matching FLAT_CRADLE_HOLES, teardrop-crowned in -X (+Z_print)
     r6 = FLAT_BOARD_HOLE_D / 2.0
     d6, a6 = r6 / math.sqrt(2.0), r6 * math.sqrt(2.0)
+    h_len = (z_top + 17.5) + 6.0
     for dx, y in FLAT_CRADLE_HOLES:
         px = FLAT_BOARD_L / 2.0 - dx
-        h = cyl(r6, 40.0, (px, y, -20.0))
+        h = cyl(r6, h_len, (px, y, -20.5))
         h = h.union(cq.Workplane("XY")
                     .polyline([(px - d6, y - d6), (px - a6, y),
                                (px - d6, y + d6), (px, y)])
-                    .close().extrude(40.0).translate((0, 0, -20.0)))
+                    .close().extrude(h_len).translate((0, 0, -20.5)))
         s = s.cut(h)
     return s if front else mirX(s)
 
@@ -1982,14 +1984,16 @@ def cradles():
     assembly and both sim exporters need.  The base link is the tray plus these."""
     return (cradle(True), cradle(False))
 
-# Flat rectangular chassis board on top only, matching 3d/out/cradle.stl (61 x 105 x 35 mm).
+# Flat rectangular chassis board on top only, matching 3d/out/cradle.stl (61 x 100 x 45 mm).
 # Flip FLAT_CHASSIS = False to restore the original tray/deck geometry.
-FLAT_CHASSIS      = True
-FLAT_BOARD_L      = 395.0
-FLAT_BOARD_W      = 185.0
-FLAT_BOARD_T      = 5.0
-FLAT_BOARD_HOLE_D = 6.0
-FLAT_CRADLE_INSET = 10.0
+FLAT_CHASSIS         = True
+FLAT_BOARD_L         = 395.0
+FLAT_BOARD_W         = 185.0
+FLAT_BOARD_T         = 5.0
+FLAT_BOARD_HOLE_D    = 6.0
+FLAT_CRADLE_INSET    = 10.0
+FLAT_CRADLE_TOP_RISE = 10.0                    # extra height above servo wings for hip-roll clearance
+FLAT_CRADLE_TOP_Z    = 17.5 + FLAT_CRADLE_TOP_RISE   # 27.5 mm -> +20 deg free outward roll
 # Hole offsets from each short end (dx_from_end, y), matching flipped (mirX) 3d/out/cradle.stl
 # (61 x 105 x 35 mm; symmetric 47 x 30 mm rectangle; shifted inboard by FLAT_CRADLE_INSET):
 FLAT_CRADLE_HOLES = (
@@ -2344,7 +2348,7 @@ def batt_clear():
 # =====================================================================================
 def chassis_top():
     if FLAT_CHASSIS:
-        return flat_chassis_board(z0=17.5)
+        return flat_chassis_board(z0=FLAT_CRADLE_TOP_Z)
     z0, z1 = BODY_Z1, BODY_Z1+DECK_T
     s = bxc(-BODY_L/2, BODY_L/2, -BODY_W/2, BODY_W/2, z0, z1)
     for x, ay, _ in DECK_SCREWS:

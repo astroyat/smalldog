@@ -228,7 +228,7 @@ def part_specs():
             joint="roll",
             pose=0.0,
             fix=(lambda c, pts=[(md.FLAT_BOARD_L / 2.0 - dx, y) for dx, y in md.FLAT_CRADLE_HOLES]:
-                 (c[:, 2] >= 17.0) & np.logical_or.reduce(
+                 (c[:, 2] >= md.FLAT_CRADLE_TOP_Z - 0.5) & np.logical_or.reduce(
                      [((c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2) <= 7.0 ** 2 for px, py in pts])),
             load=all_of(zone("x", lo=md.ROLL_X - md.SLEEVE_LEN / 2 - 2.0, hi=md.ROLL_X + md.SLEEVE_LEN / 2 + 2.0),
                         zone("y", lo=2.0, hi=47.0), zone("z", lo=-13.0, hi=13.0)),

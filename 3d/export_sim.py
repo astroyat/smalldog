@@ -305,7 +305,7 @@ def body_boxes_m():
     if getattr(md, "FLAT_CHASSIS", False):
         return [
             (md.FLAT_BOARD_L / 1000.0, md.FLAT_BOARD_W / 1000.0,
-             md.FLAT_BOARD_T / 1000.0, (17.5 + md.FLAT_BOARD_T / 2.0) / 1000.0),
+             md.FLAT_BOARD_T / 1000.0, (md.FLAT_CRADLE_TOP_Z + md.FLAT_BOARD_T / 2.0) / 1000.0),
             ((md.FLAT_BOARD_L - 2.0 * md.FLAT_CRADLE_INSET) / 1000.0, 100.0 / 1000.0,
              35.0 / 1000.0, 0.0),
         ]
