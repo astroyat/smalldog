@@ -248,39 +248,11 @@ def link_masses(parts):
     for _m in md.BASE_MESHES[1:]:
         base = base + MP.of(md.PARTS[_m][0], rho(_m))
     base = (base
-            # the battery module, in three pieces because it IS three: the printed case
-            # and lid are parts and carry their own solids, the six wrapped cells hang at
-            # brick_com() and the BMS at bms_com().  This used to be one box built from a
-            # (0, 0, BODY_Z0+3+BATT_H/2) literal that both exporters carried separately -
-            # the cradle's centre, which is now nothing's: the BMS sits at the module's
-            # rear, so the cells are 2.75 mm forward of the case.
-            + MP.of(md.battery_case(), rho("battery_case"))
-            + MP.of(md.battery_lid(), rho("battery_lid"))
-            # the two cell-holder caps, inside the heatshrink with the cells.  They
-            # are a PARTS entry at qty 2 and BODY_PARTS deliberately does not carry them
-            # (they are invisible inside the case and want no mesh), so their mass has to
-            # be added here and in the ROS 2 generator, both off md.cell_holders().
-            + MP.of(md.cell_holders(), rho("cell_holder"))
-            + box_mp(md.BATTERY_KG, (md.BRICK_L, md.BRICK_W, md.BRICK_H), md.brick_com())
-            + box_mp(md.BMS_KG, (md.BMS_H, md.BMS_L, md.BMS_W), md.bms_com())
-            # the Orange Pi stack, on the envelope mini_dog now holds for it - this used
-            # to be a local 92 x 62 x 20 that had already drifted from the ROS 2 side's
-            # 100 x 62 x 18.  gps_mount's arms are shaped around the same box.
+            # the Orange Pi stack, on the envelope mini_dog holds for it
             + box_mp(md.ELECTRONICS_KG, md.OPI_BOX, md.opi_com())
-            # the receiver and its patch, sitting on gps_mount's platform
-            + box_mp(md.GPS_KG, md.GPS_STACK, md.gps_com())
-            # the camera module in its channel at the nose.  Its own envelope, not a
-            # guess: 90 x 15 mm of board with the lens block on the optical axis.
-            + box_mp(md.CAMERA_KG, (md.CAM_LENS_H, md.CAM_BOARD[0], md.CAM_BOARD[1]),
-                     md.camera_com())
             + box_mp(md.IMU_KG, md.imu_box()[1], md.imu_box()[0])
-            # the buck on the Pi's case top, under the GPS platform
-            + box_mp(md.BUCK_KG, md.buck_box()[1], md.buck_box()[0])
-            # The L2, at the pose mini_dog.py holds for it.  Envelope and mass are the
-            # sensor's own drawing; the box stays axis-aligned while the real one leans
-            # LIDAR_TILT forward, which is exact in mass and centroid and ~7 % out on one
-            # inertia axis of a part that is 9 % of the robot.
-            + box_mp(md.LIDAR_KG, md.lidar_box_xyz(), md.lidar_com()))
+            # the buck on the Pi's case top
+            + box_mp(md.BUCK_KG, md.buck_box()[1], md.buck_box()[0]))
     for L in LEGS.values():                          # the four hip-roll servos ride the chassis
         base = base + servo_mp(L, md.ROLL_LOC)
     return base, legs

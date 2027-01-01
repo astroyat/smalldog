@@ -3083,10 +3083,6 @@ def rom_scan_all(step=ROM_STEP):
         build()
     w = SCAN_WINDOW
     roll_static = (PARTS["cradle_front"][0]
-                   .union(mirX(gps_mount()))
-                   .union(camera_mount())
-                   .union(camera_module())
-                   .union(lidar_module())
                    .union(mv(servo_dummy(), ROLL_LOC))
                    .union(mv(thrust_bolts(), ROLL_LOC)))
     if "chassis_bottom" in PARTS:
@@ -3115,12 +3111,10 @@ def rom_scan_all(step=ROM_STEP):
 # was three hand-copied tuples until the cradles were split out, which is the arrangement
 # CLAUDE.md's "masses and densities live once" note exists to stop - a part missing from
 # one of them is a robot that weighs different amounts in different simulators.
-BASE_MESHES = (("cradle_front", "cradle_rear", "chassis_top",
-                "lidar_mount", "gps_mount", "camera_mount")
+BASE_MESHES = (("cradle_front", "cradle_rear", "chassis_top")
                if FLAT_CHASSIS else
-               ("chassis_bottom", "cradle_front", "cradle_rear", "chassis_top",
-                "lidar_mount", "gps_mount", "camera_mount"))
-BODY_PARTS = BASE_MESHES + ("battery_case", "battery_lid")
+               ("chassis_bottom", "cradle_front", "cradle_rear", "chassis_top"))
+BODY_PARTS = BASE_MESHES
 INTERF_TOL = 1.0        # mm3 - under this it is two faces meeting, not two solids sharing
 
 def interference(names=BODY_PARTS):
@@ -3468,12 +3462,6 @@ def build():
     PARTS["cradle_front"]   = (cf, 1, "PETG/ASA, 5 walls, 40% - flange face down")
     PARTS["cradle_rear"]    = (cr, 1, "PETG/ASA, 5 walls, 40% - flange face down")
     PARTS["chassis_top"]    = (chassis_top(),    1, "PETG/ASA, 4 walls, 25%")
-    PARTS["lidar_mount"]    = (lidar_mount(),    1, "PETG/ASA, 4 walls, 30%")
-    PARTS["gps_mount"]      = (gps_mount(),      1, "PETG/ASA, 4 walls, 30% - platform down")
-    PARTS["camera_mount"]   = (camera_mount(),   1, "PETG/ASA, 4 walls, 40% - skirt down")
-    PARTS["battery_case"]   = (battery_case(),   1, "PETG/ASA, 4 walls, 25% - open side up")
-    PARTS["battery_lid"]    = (battery_lid(),    1, "PETG/ASA, 4 walls, 25% - flat")
-    PARTS["cell_holder"]    = (cell_holder(),    2, "PETG/ASA, 3 walls, 30% - bores vertical, no support")
     PARTS["hip_bracket_A"]  = (hb,       2, "PETG/ASA/PA-CF, 5 walls, 40% - FL+RR")
     PARTS["hip_bracket_B"]  = (mirY(hb), 2, "PETG/ASA/PA-CF, 5 walls, 40% - FR+RL")
     PARTS["thigh_A"]        = (th,       2, "PETG/ASA/PA-CF, 5 walls, 40% - FL+RR")
@@ -3492,14 +3480,6 @@ def assembly(hb, th, sh, ft):
     a.add(PARTS["cradle_front"][0],   name="cradle_front",   color=grey)
     a.add(PARTS["cradle_rear"][0],    name="cradle_rear",    color=grey)
     a.add(PARTS["chassis_top"][0],    name="chassis_top",    color=grey)
-    a.add(PARTS["lidar_mount"][0],    name="lidar_mount",    color=grey)
-    a.add(PARTS["gps_mount"][0],      name="gps_mount",      color=grey)
-    a.add(PARTS["camera_mount"][0],   name="camera_mount",   color=grey)
-    a.add(PARTS["battery_case"][0],   name="battery_case",   color=dark)
-    a.add(PARTS["battery_lid"][0],    name="battery_lid",    color=dark)
-    a.add(cell_holders(),             name="cell_holder",    color=grey)
-    a.add(camera_module(),            name="camera",         color=dark)
-    a.add(lidar_module(),             name="lidar",          color=dark)
     srv = [mv(servo_dummy(), L) for _, L in JOINTS]
     hub = [mv(hubs(), L) for _, L in JOINTS]
     posed_parts = [("hip_bracket", hb, "hip"), ("thigh", th, "thigh"), ("shin", sh, "shin"),
@@ -3591,8 +3571,7 @@ def main():
     # The camera module and the IMU board are not printed parts and so are not in PARTS,
     # but both are bolted to the same rigid body and both are the thing with ~1 mm of
     # clearance rather than the bracket that holds it - they have to be in this check.
-    for pname, psolid in (("camera", camera_module().val()), ("imu", imu_module().val()),
-                          ("lidar", lidar_module().val())):
+    for pname, psolid in (("imu", imu_module().val()),):
         for nm in BODY_PARTS:
             v = overlap(psolid, PARTS[nm][0].val())
             if v > INTERF_TOL:
@@ -3600,11 +3579,7 @@ def main():
     for na, nb, v in bad:
         print(f"  !! INTERFERENCE  {na} x {nb}  {v:.1f} mm3")
     if not bad:
-        print(f"  body clear: {' / '.join(BODY_PARTS)} + camera + imu + L2 share no solid")
-    # ... and the two payload gaps interference() cannot see at all: the IMU against the
-    # Orange Pi it now shares a standoff gap with, and the battery module's lid against
-    # the deck.  The module IS a part, so its solids are covered above; what is not is
-    # the air over it, which is what the whole redesign was spent on.
+        print(f"  body clear: {' / '.join(BODY_PARTS)} + imu share no solid")
     iv, igap = imu_clear()
     if iv > INTERF_TOL or iv < 0:
         print(f"  !! INTERFERENCE  imu x Orange Pi  {iv:.1f} mm3 - the board against the M.2"
@@ -3612,24 +3587,6 @@ def main():
     else:
         print(f"  imu clear: {igap:+.2f} mm at the least of the M.2 band / case spacer / PCB,"
               f" inside the Pi's case at ({IMU_X:.0f}, {IMU_Y:+.0f}, {IMU_Z0:.1f})")
-    bgap = batt_clear()
-    if bgap < 0:
-        print(f"  !! BATTERY  the module's lid is {-bgap:.2f} mm into the deck")
-    else:
-        print(f"  batt clear: {bgap:+.2f} mm of air between the module's lid and the deck")
-    kv, mv_ = module_clear()
-    if max(kv, mv_) > INTERF_TOL or min(kv, mv_) < 0:
-        print(f"  !! BATTERY MODULE  case/lid into the pack: brick {kv:.1f} mm3,"
-              f" BMS {mv_:.1f} mm3")
-    else:
-        print(f"  module clear: the case and lid touch neither the wrapped brick nor"
-              f" the BMS ({kv:.1f} / {mv_:.1f} mm3)")
-    hc, hcell = holder_clear()
-    if max(hc, hcell) > INTERF_TOL or min(hc, hcell) < 0:
-        print(f"  !! CELL HOLDER  into the case {hc:.1f} mm3, into the cells {hcell:.1f} mm3")
-    else:
-        print(f"  holder clear: both caps clear the case and all six cells"
-              f" ({hc:.1f} / {hcell:.1f} mm3), {CELL_GAP:.1f} mm of air between cells")
     # ... and the same invariant per part, against the real 96 deg cone.  camera_mount is
     # the one that can go wrong quietly: it is the closest thing to the rim now.
     blocked, reach, spare = foot_bolt_check()
@@ -3688,10 +3645,6 @@ def main():
         print(f"  node clear: two 221-415 at x {NODE_X0:.1f}..{NODE_X0+WAGO_H:.1f},"
               f" |y| {NODE_Y0:.0f}..{NODE_Y0+WAGO_W:.1f}, z {NODE_Z0:.0f}..{NODE_Z0+WAGO_L:.1f},"
               f" levers to the centreline")
-    hv, hgap = cradle_head_clear()
-    if hv > INTERF_TOL or hv < 0:
-        print(f"  !! CRADLE HEAD  {hv:.0f} mm3 of screw head inside the battery module -"
-              f" counterbore CRADLE_CB is too shallow")
     ic = cradle_insert_clear()
     bad = False
     for i, (pv, lv, tm) in ic.items():
@@ -3719,31 +3672,7 @@ def main():
               f" {CRADLE_REACH:.0f} mm run - that screw cannot be turned")
     if not bad:
         print(f"  cradle bolts: {len(CRADLE_BOLT)} x M3 x {CRADLE_BOLT_L:.0f} per end,"
-              f" heads clear over {CRADLE_REACH:.0f} mm from inside the tray"
-              f" (battery module out), {hgap:+.2f} mm of air to the pack")
-    v = gps_clear()
-    if v > INTERF_TOL or v < 0:
-        print(f"  !! GPS MAST  {v:.1f} mm3 of gps_mount is inside the Orange Pi envelope")
-    else:
-        print(f"  gps clear:   mast over the {OPI_BOX[0]:.0f}x{OPI_BOX[1]:.1f}x{OPI_BOX[2]:.1f}"
-              f" Orange Pi envelope, knee {GPS_KNEE[1]:.1f}, seat {GPS_SEAT_Z:.1f}")
-    bv, bz, by = buck_clear()
-    if bv > INTERF_TOL or bv < 0 or bz < 1.0 or by < 1.0:
-        print(f"  !! BUCK  {bv:.1f} mm3 of gps_mount inside the buck's box, {bz:.2f} mm to the"
-              f" plate, {by:.2f} mm to the mast arms")
-    else:
-        print(f"  buck clear:  {BUCK_BOX[0]:.0f}x{BUCK_BOX[1]:.0f}x{BUCK_BOX[2]:.1f} on the case"
-              f" top at x {BUCK_X:.0f}, {bz:+.2f} mm under the GPS plate, {by:+.2f} mm to"
-              f" the mast arms")
-    seat, deck, spare = lidar_bolt_check()
-    if seat < 0.0 or deck < 2.0 or spare < 2.0:
-        print(f"  !! LIDAR BOLTS  M3 x 16 flat: head face {seat:.1f} up from the deck's"
-              f" underside, {deck:.1f} mm of deck above the seat, {spare:.1f} mm past the nut")
-    else:
-        print(f"  lidar bolts: 4 x M3 x 16 flat from under the deck, head faces {seat:.1f} mm"
-              f" up the @{2*LIDAR_HEAD_R:.1f} bores, {deck:.1f} mm of deck above the seats,"
-              f" {spare:.1f} mm past the nut")
-    ov, cg = opi_clear()
+              f" heads clear over {CRADLE_REACH:.0f} mm from inside the tray")
     xr = OPI_X+OPI_HOLE_DX-OPI_HOLES[0]/2 - OPI_STAND_R
     eng, seat, boss = opi_bolt_check()
     if eng < 2.5 or seat < 0.0 or boss < 3.0:
@@ -3754,53 +3683,21 @@ def main():
         print(f"  opi bolts:   4 x M2.5 x {OPI_BOLT_L:.0f} flat from under the deck, head"
               f" faces {seat:.1f} mm up the @{2*OPI_HEAD_R:.1f} bores, {eng:.1f} mm into the"
               f" case's spacers, {boss:.1f} mm of boss above the seats")
-    if ov > INTERF_TOL or ov < 0 or cg < 1.0 or xr < -BODY_L/2:
-        print(f"  !! ORANGE PI  {ov:.1f} mm3 of lidar_mount inside the case, {cg:.2f} mm in"
-              f" front of it, rear standoff foot at x {xr:.1f} on a deck ending at {-BODY_L/2:.0f}")
+    if xr < -BODY_L/2:
+        print(f"  !! ORANGE PI  rear standoff foot at x {xr:.1f} on a deck ending at {-BODY_L/2:.0f}")
     else:
-        print(f"  opi clear:   case front at x {OPI_X+OPI_BOX[0]/2:.1f}, lidar_mount"
-              f" {cg:+.2f} mm ahead; rear standoff foot at x {xr:.1f},"
-              f" {xr+BODY_L/2:.1f} mm inside the deck's end")
-    for nm in ("chassis_top", "lidar_mount", "gps_mount", "camera_mount"):
-        mg = lidar_fov_clear(PARTS[nm][0])
-        if mg < 0:
-            print(f"  !! LIDAR FOV  {nm} is {-mg:.1f} deg INSIDE the cone")
-        else:
-            print(f"  lidar fov:   {nm:14s} {mg:+.1f} deg outside the 96 deg cone")
-    # ... and the camera's own view.  A 1.6 m face at 2.2 .. 4 m is at +19 .. +32 deg
-    # from this lens, so anything of the robot reaching into that band is in the way of
-    # the one job the camera has.  Below it the dog may see itself - it is a quadruped.
-    hf, vf = camera_fov()
-    print(f"  camera:      {hf:.0f} x {vf:.0f} deg at "
-          f"{CAM_PIX[0]}x{CAM_PIX[1]}, {CAM_TILT:+.0f} deg nose-up")
-    # The L2 is in this loop because it is what sets LIDAR_SEAT_Z: it hangs over the lens,
-    # and a face band with the sensor's underside in it is a camera with no job.
-    cam_targets = [("chassis_top", PARTS["chassis_top"][0]),
-                   ("camera_mount", PARTS["camera_mount"][0]),
-                   ("lidar (L2)", lidar_module())]
-    if "chassis_bottom" in PARTS:
-        cam_targets.insert(0, ("chassis_bottom", PARTS["chassis_bottom"][0]))
-    for nm, wp in cam_targets:
-        e = camera_clear(wp)
-        if e < -180.0 + 1e-6:
-            print(f"  camera view: {nm:14s} out of frame")
-        elif e > 19.0:
-            print(f"  !! CAMERA VIEW  {nm} reaches {e:+.1f} deg - into the face band")
-        else:
-            print(f"  camera view: {nm:14s} up to {e:+.1f} deg, below the face band")
+        print(f"  opi clear:   case front at x {OPI_X+OPI_BOX[0]/2:.1f}; rear standoff foot"
+              f" at x {xr:.1f}, {xr+BODY_L/2:.1f} mm inside the deck's end")
     a = assembly(hb, th, sh, ft)
     a.save(os.path.join(OUT, "mini_dog_assembly.step"))
     cq.exporters.export(a.toCompound(), os.path.join(OUT, "stl", "mini_dog_assembly.stl"),
                         tolerance=0.05, angularTolerance=0.2)
     tm = sum(r["est_mass_g"]*r["qty"] for r in rows)
-    carried = (N_SERVO*SERVO_KG + BATTERY_KG + BMS_KG + ELECTRONICS_KG + LIDAR_KG
-               + GPS_KG + CAMERA_KG + IMU_KG + BUCK_KG)*1000.0
+    carried = (N_SERVO*SERVO_KG + ELECTRONICS_KG + IMU_KG + BUCK_KG)*1000.0
     print(f"\n  printed mass  ~{tm:.0f} g   + {N_SERVO} servos {N_SERVO*SERVO_KG*1000:.0f} g"
-          f" + 3S2P cells ~{BATTERY_KG*1000:.0f} g + BMS ~{BMS_KG*1000:.0f} g"
           f" + Orange Pi in its case/wiring ~{ELECTRONICS_KG*1000:.0f} g"
-          f" + LiDAR ~{LIDAR_KG*1000:.0f} g + GPS ~{GPS_KG*1000:.0f} g"
-          f" + camera ~{CAMERA_KG*1000:.0f} g + IMU ~{IMU_KG*1000:.0f} g"
-          f" + buck ~{BUCK_KG*1000:.0f} g  ->  ~{(tm+carried)/1000:.2f} kg")
+          f" + IMU ~{IMU_KG*1000:.0f} g + buck ~{BUCK_KG*1000:.0f} g"
+          f"  ->  ~{(tm+carried)/1000:.2f} kg")
     print(f"  ROM scan (coarse, {ROM_STEP} deg steps, real solids):")
     rom = rom_scan_all()
     for k, v in rom.items():

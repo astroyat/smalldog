@@ -31,7 +31,7 @@
   <worldbody>
     <body name="base_link" pos="0 0 0.1807" childclass="mujoco">
       <freejoint name="base_freejoint"/>
-      <inertial pos="0.008292 -0.000016 0.028627" mass="1.95525" fullinertia="0.00474468 0.02205472 0.02175788 0.00000476 -0.00109798 -0.00000091"/>
+      <inertial pos="-0.007967 0.000042 0.024968" mass="1.07848" fullinertia="0.00247549 0.01730590 0.01856698 -0.00000036 0.00028906 -0.00000068"/>
       <geom class="visual" type="mesh" mesh="base_link"/>
       <geom class="servo" type="mesh" mesh="fl_roll_servo"/>
       <geom class="servo" type="mesh" mesh="fr_roll_servo"/>

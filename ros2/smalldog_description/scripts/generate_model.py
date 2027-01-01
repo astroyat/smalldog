@@ -180,35 +180,10 @@ for leg in LEGS:                                   # the four hip-roll servos
     o = origin(leg, "hip")
     base.add_box(M_SERVO, o + np.array([0, SY[leg] * (R.S_L / 2 - R.S_AX), 0]),
                  (R.S_H, R.S_L, R.S_W))
-# the battery module, in three pieces because it IS three: the printed case and lid are
-# parts (added with the other body parts above), the six wrapped cells hang at
-# brick_com() and the BMS at bms_com().  This used to be one box built from a
-# (0, 0, BODY_Z0+3+BATT_H/2) literal that both exporters carried separately - the old
-# cradle's centre, which is now nothing's.
-# ... and the two cell-holder caps, inside the heatshrink with the cells.  Not in
-# BODY_PARTS on purpose - they are invisible inside the case and want no mesh - so their
-# mass is added here and in 3d/export_sim.py, both off md.cell_holders().
-base.add_solid(md.cell_holders(), rho("cell_holder"))
-base.add_box(M_BATTERY, md.brick_com(), (R.BRICK_L, R.BRICK_W, R.BRICK_H))
-base.add_box(M_BMS,     md.bms_com(),   (R.BMS_H, R.BMS_L, R.BMS_W))
 # the Orange Pi stack, on the envelope mini_dog holds for it (md.OPI_BOX, md.opi_com()).
-# It used to be a local 100 x 62 x 18 here against a 92 x 62 x 20 in 3d/export_sim.py -
-# the same drift the mass block exists to stop, on the box gps_mount is now shaped around.
 base.add_box(M_ELECTR,  md.opi_com(), md.OPI_BOX)
-# the NEO-6M and its active patch, sitting on gps_mount's platform
-base.add_box(M_GPS,     md.gps_com(), md.GPS_STACK)
 base.add_box(M_IMU, *md.imu_box())          # the BMI088 inside the Pi's case
 base.add_box(M_BUCK, *md.buck_box())        # the XL4015 on the Pi's case top
-# Unitree L2, at the pose mini_dog.py holds for it (md.lidar_com(), md.lidar_box_xyz() -
-# LIDAR_L2_BOX turned by LIDAR_TILT into robot axes; envelope and mass both off the
-# sensor's own drawing).  This used to be a 42.0 literal and a guessed 70x70x60, which is
-# exactly the divergence mini_dog's mass block exists to prevent.
-base.add_box(M_LIDAR, md.lidar_com(), md.lidar_box_xyz())
-# the IMX415 module in its channel at the nose - its own envelope off the vendor drawing,
-# 90 x 15 mm of board with the lens block on the optical axis.  It sits further forward
-# than anything else the robot carries, which is why the mass block flags it **verify**.
-base.add_box(M_CAMERA, md.camera_com(),
-             (md.CAM_LENS_H, md.CAM_BOARD[0], md.CAM_BOARD[1]))
 export_stl(chassis, np.zeros(3), "base_link")
 SERVO_VIS["base_link"] = []
 for leg in LEGS:                                   # the four hip-roll servos, as they sit

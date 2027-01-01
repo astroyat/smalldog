@@ -59,8 +59,7 @@ def robot_mass():
     printed = sum(wp.val().Volume() / 1000.0 * md.part_rho(n) * qty
                   for n, (wp, qty, _) in md.PARTS.items()
                   if n not in NOT_CARRIED) / 1000.0
-    return (printed + N_SERVO * SERVO_KG + BATTERY_KG + BMS_KG + ELECTRONICS_KG
-            + LIDAR_KG + GPS_KG + CAMERA_KG + IMU_KG + BUCK_KG)
+    return (printed + N_SERVO * SERVO_KG + ELECTRONICS_KG + IMU_KG + BUCK_KG)
 
 # E [MPa], nu, sigma in-plane [MPa], sigma inter-layer [MPa].  Print-realistic values for
 # ~5 walls / 40 % infill, i.e. already below the datasheet numbers for moulded material.
