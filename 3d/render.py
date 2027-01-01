@@ -39,7 +39,6 @@ if __name__ == "__main__":
     # one printed part deliberately left out - it lives sealed inside battery_case.
     for nm in md.BODY_PARTS:
         sc.append((md.PARTS[nm][0].val(), grey))
-    sc.append((md.camera_module().val(), blk))
     srv = [md.mv(md.servo_dummy(), L) for _, L in md.JOINTS]
     hub = [md.mv(md.hubs(), L) for _, L in md.JOINTS]
     for f in (lambda w: w, md.mirY, md.mirX, lambda w: md.mirX(md.mirY(w))):
