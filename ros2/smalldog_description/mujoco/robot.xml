@@ -31,14 +31,14 @@
   <worldbody>
     <body name="base_link" pos="0 0 0.1807" childclass="mujoco">
       <freejoint name="base_freejoint"/>
-      <inertial pos="0.006928 -0.000014 0.018098" mass="2.34012" fullinertia="0.00679626 0.02711938 0.02728235 0.00000481 -0.00126867 -0.00000057"/>
+      <inertial pos="0.008489 -0.000017 0.026680" mass="1.90991" fullinertia="0.00479977 0.02075077 0.02044923 0.00000476 -0.00112954 -0.00000085"/>
       <geom class="visual" type="mesh" mesh="base_link"/>
       <geom class="servo" type="mesh" mesh="fl_roll_servo"/>
       <geom class="servo" type="mesh" mesh="fr_roll_servo"/>
       <geom class="servo" type="mesh" mesh="rl_roll_servo"/>
       <geom class="servo" type="mesh" mesh="rr_roll_servo"/>
-      <geom class="collision" type="box" size="0.19750 0.09250 0.02250" pos="0.00000 0.00000 0.00000"/>
-      <geom class="collision" type="box" size="0.17450 0.04911 0.01536" pos="0.00000 0.00000 0.00000"/>
+      <geom class="collision" type="box" size="0.19750 0.09250 0.00250" pos="0.00000 0.00000 0.02000"/>
+      <geom class="collision" type="box" size="0.18750 0.05250 0.01750" pos="0.00000 0.00000 0.00000"/>
       <site name="imu" pos="0 0.015 0.0404" size="0.005"/>
       <site name="lidar" pos="0.1075 0 0.095" quat="0.707107 0 0.707107 0" size="0.004" rgba="0.9 0.4 0.1 1"/>
       <geom name="lidar_body" type="cylinder" group="2" contype="0" conaffinity="0" size="0.0375 0.0325" pos="0.0955 0 0.095" quat="0.707107 0 0.707107 0" rgba="0.15 0.15 0.17 1"/>
@@ -47,7 +47,7 @@
       <site name="gps" pos="-0.05200 0.00000 0.10420" size="0.004" rgba="0.2 0.8 0.4 1"/>
       <geom name="gps_body" class="visual" type="box" size="0.01800 0.01300 0.00605" pos="-0.05200 0.00000 0.10265" rgba="0.15 0.15 0.17 1"/>
       <body name="fl_hip" pos="0.15800 0.03600 0.00000">
-        <joint name="fl_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <joint name="fl_roll" axis="1 0 0" range="-0.3191 0.3191"/>
         <inertial pos="0.000207 0.008663 -0.014697" mass="0.08845" fullinertia="0.00004863 0.00003115 0.00003894 -0.00000027 -0.00000027 -0.00000092"/>
         <geom class="visual" type="mesh" mesh="fl_hip"/>
         <geom class="servo" type="mesh" mesh="fl_pitch_servo"/>
@@ -69,7 +69,7 @@
         </body>
       </body>
       <body name="fr_hip" pos="0.15800 -0.03600 0.00000">
-        <joint name="fr_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <joint name="fr_roll" axis="1 0 0" range="-0.3191 0.3191"/>
         <inertial pos="0.000207 -0.008663 -0.014697" mass="0.08845" fullinertia="0.00004863 0.00003115 0.00003894 0.00000027 -0.00000027 0.00000092"/>
         <geom class="visual" type="mesh" mesh="fr_hip"/>
         <geom class="servo" type="mesh" mesh="fr_pitch_servo"/>
@@ -91,7 +91,7 @@
         </body>
       </body>
       <body name="rl_hip" pos="-0.15800 0.03600 0.00000">
-        <joint name="rl_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <joint name="rl_roll" axis="1 0 0" range="-0.3191 0.3191"/>
         <inertial pos="-0.000207 0.008663 -0.014697" mass="0.08845" fullinertia="0.00004863 0.00003115 0.00003894 0.00000027 0.00000027 -0.00000092"/>
         <geom class="visual" type="mesh" mesh="rl_hip"/>
         <geom class="servo" type="mesh" mesh="rl_pitch_servo"/>
@@ -113,7 +113,7 @@
         </body>
       </body>
       <body name="rr_hip" pos="-0.15800 -0.03600 0.00000">
-        <joint name="rr_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <joint name="rr_roll" axis="1 0 0" range="-0.3191 0.3191"/>
         <inertial pos="-0.000207 -0.008663 -0.014697" mass="0.08845" fullinertia="0.00004863 0.00003115 0.00003894 -0.00000027 0.00000027 0.00000092"/>
         <geom class="visual" type="mesh" mesh="rr_hip"/>
         <geom class="servo" type="mesh" mesh="rr_pitch_servo"/>

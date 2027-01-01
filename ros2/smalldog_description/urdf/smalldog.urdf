@@ -6,9 +6,9 @@
   <material name="servo"><color rgba="0.12 0.12 0.14 1"/></material>
   <link name="base_link">
     <inertial>
-      <origin xyz="0.006928 -0.000014 0.018098" rpy="0 0 0"/>
-      <mass value="2.34012"/>
-      <inertia ixx="0.00679626" ixy="0.00000481" ixz="-0.00126867" iyy="0.02711938" iyz="-0.00000057" izz="0.02728235"/>
+      <origin xyz="0.008489 -0.000017 0.026680" rpy="0 0 0"/>
+      <mass value="1.90991"/>
+      <inertia ixx="0.00479977" ixy="0.00000476" ixz="-0.00112954" iyy="0.02075077" iyz="-0.00000085" izz="0.02044923"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -35,8 +35,8 @@
       <geometry><mesh filename="package://smalldog_description/meshes/rr_roll_servo.stl" scale="0.001 0.001 0.001"/></geometry>
       <material name="servo"/>
     </visual>
-    <collision><origin xyz="0.0000 0.0000 0.0000" rpy="0 0 0"/><geometry><box size="0.3950 0.1850 0.0450"/></geometry></collision>
-    <collision><origin xyz="0.0000 0.0000 0.0000" rpy="0 0 0"/><geometry><box size="0.3490 0.0982 0.0307"/></geometry></collision>
+    <collision><origin xyz="0.0000 0.0000 0.0200" rpy="0 0 0"/><geometry><box size="0.3950 0.1850 0.0050"/></geometry></collision>
+    <collision><origin xyz="0.0000 0.0000 0.0000" rpy="0 0 0"/><geometry><box size="0.3750 0.1050 0.0350"/></geometry></collision>
   </link>
   <link name="fl_hip">
     <inertial>
@@ -243,7 +243,7 @@
     <child link="fl_hip"/>
     <origin xyz="0.15800 0.03600 0.00000" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-1.5708" upper="1.5708" effort="3.2" velocity="3.86"/>
+    <limit lower="-0.3491" upper="0.3491" effort="3.2" velocity="3.86"/>
   </joint>
   <joint name="fl_pitch" type="revolute">
     <parent link="fl_hip"/>
@@ -264,7 +264,7 @@
     <child link="fr_hip"/>
     <origin xyz="0.15800 -0.03600 0.00000" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-1.5708" upper="1.5708" effort="3.2" velocity="3.86"/>
+    <limit lower="-0.3491" upper="0.3491" effort="3.2" velocity="3.86"/>
   </joint>
   <joint name="fr_pitch" type="revolute">
     <parent link="fr_hip"/>
@@ -285,7 +285,7 @@
     <child link="rl_hip"/>
     <origin xyz="-0.15800 0.03600 0.00000" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-1.5708" upper="1.5708" effort="3.2" velocity="3.86"/>
+    <limit lower="-0.3491" upper="0.3491" effort="3.2" velocity="3.86"/>
   </joint>
   <joint name="rl_pitch" type="revolute">
     <parent link="rl_hip"/>
@@ -306,7 +306,7 @@
     <child link="rr_hip"/>
     <origin xyz="-0.15800 -0.03600 0.00000" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
-    <limit lower="-1.5708" upper="1.5708" effort="3.2" velocity="3.86"/>
+    <limit lower="-0.3491" upper="0.3491" effort="3.2" velocity="3.86"/>
   </joint>
   <joint name="rr_pitch" type="revolute">
     <parent link="rr_hip"/>

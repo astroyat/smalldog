@@ -1918,7 +1918,7 @@ def cradles():
     assembly and both sim exporters need.  The base link is the tray plus these."""
     return (cradle(True), cradle(False))
 
-# Flat rectangular chassis boards matching 3d/out/cradle.stl (63 x 105 x 35 mm).
+# Flat rectangular chassis board on top only, matching 3d/out/cradle.stl (61 x 105 x 35 mm).
 # Flip FLAT_CHASSIS = False to restore the original tray/deck geometry.
 FLAT_CHASSIS      = True
 FLAT_BOARD_L      = 395.0
@@ -1948,7 +1948,7 @@ def flat_chassis_board(z0=0.0):
 
 def chassis_bottom():
     if FLAT_CHASSIS:
-        return flat_chassis_board(z0=-17.5 - FLAT_BOARD_T)
+        return None
     s = (bxc(-BODY_L/2, BODY_L/2, -BODY_W/2, BODY_W/2, BODY_Z0, BODY_Z1)
          .cut(bxc(-BODY_L/2+WALL, BODY_L/2-WALL, -BODY_W/2+WALL, BODY_W/2-WALL,
                   BODY_Z0+3.0, BODY_Z1+1)))
@@ -3006,16 +3006,18 @@ def rom_scan_all(step=ROM_STEP):
     if not PARTS:
         build()
     w = SCAN_WINDOW
+    roll_static = (PARTS["cradle_front"][0]
+                   .union(mirX(gps_mount()))
+                   .union(camera_mount())
+                   .union(camera_module())
+                   .union(lidar_module())
+                   .union(mv(servo_dummy(), ROLL_LOC))
+                   .union(mv(thrust_bolts(), ROLL_LOC)))
+    if "chassis_bottom" in PARTS:
+        roll_static = roll_static.union(PARTS["chassis_bottom"][0])
     return {
         "hip_roll": rom_scan(hip_bracket().union(mv(fork_screws(), ROLL_LOC)),
-                             PARTS["chassis_bottom"][0]
-                                             .union(PARTS["cradle_front"][0])
-                                             .union(mirX(gps_mount()))
-                                             .union(camera_mount())
-                                             .union(camera_module())
-                                             .union(lidar_module())
-                                             .union(mv(servo_dummy(), ROLL_LOC))
-                                             .union(mv(thrust_bolts(), ROLL_LOC)),
+                             roll_static,
                              (ROLL_X, ROLL_Y, ROLL_Z), axis=(1,0,0),
                              lo=-w["hip_roll"], hi=w["hip_roll"], step=step),
         "hip_pitch": rom_scan(thigh().union(mv(fork_screws(), PITCH_LOC)),
@@ -3037,8 +3039,11 @@ def rom_scan_all(step=ROM_STEP):
 # was three hand-copied tuples until the cradles were split out, which is the arrangement
 # CLAUDE.md's "masses and densities live once" note exists to stop - a part missing from
 # one of them is a robot that weighs different amounts in different simulators.
-BASE_MESHES = ("chassis_bottom", "cradle_front", "cradle_rear", "chassis_top",
-               "lidar_mount", "gps_mount", "camera_mount")
+BASE_MESHES = (("cradle_front", "cradle_rear", "chassis_top",
+                "lidar_mount", "gps_mount", "camera_mount")
+               if FLAT_CHASSIS else
+               ("chassis_bottom", "cradle_front", "cradle_rear", "chassis_top",
+                "lidar_mount", "gps_mount", "camera_mount"))
 BODY_PARTS = BASE_MESHES + ("battery_case", "battery_lid")
 INTERF_TOL = 1.0        # mm3 - under this it is two faces meeting, not two solids sharing
 
@@ -3077,6 +3082,8 @@ def panel_clear():
       are 9.5 mm behind it on the centreline - the servos are what it opens onto, so
       it is probed against the body only.
     Each probe is the opening extruded PANEL_REACH outward along -x."""
+    if "chassis_bottom" not in PARTS:
+        return {}
     body = None
     for nm in BODY_PARTS:
         if nm not in PARTS:
@@ -3138,6 +3145,8 @@ def cradle_clear():
     running CRADLE_REACH back from the seat, against the tray itself: a seat a socket
     cannot get to is a screw nobody can turn, which is the failure this repository has now
     shipped three times."""
+    if "chassis_bottom" not in PARTS:
+        return {}
     tray = PARTS["chassis_bottom"][0]
     x0 = CRADLE_X - WALL - CRADLE_SEAT
     out = {}
@@ -3376,7 +3385,10 @@ PART_SOLIDS = {"servo_gauge": 2}
 def build():
     hb, th, sh, ft = hip_bracket(), thigh(), shin(), foot()
     cf, cr = cradles()
-    PARTS["chassis_bottom"] = (chassis_bottom(), 1, "PETG/ASA, 4 walls, 30% gyroid")
+    if FLAT_CHASSIS:
+        PARTS.pop("chassis_bottom", None)
+    else:
+        PARTS["chassis_bottom"] = (chassis_bottom(), 1, "PETG/ASA, 4 walls, 30% gyroid")
     PARTS["cradle_front"]   = (cf, 1, "PETG/ASA, 5 walls, 40% - flange face down")
     PARTS["cradle_rear"]    = (cr, 1, "PETG/ASA, 5 walls, 40% - flange face down")
     PARTS["chassis_top"]    = (chassis_top(),    1, "PETG/ASA, 4 walls, 25%")
@@ -3399,7 +3411,8 @@ def build():
 def assembly(hb, th, sh, ft):
     a = cq.Assembly(name="mini_dog")
     grey, dark = cq.Color(0.42,0.45,0.50), cq.Color(0.12,0.12,0.14)
-    a.add(PARTS["chassis_bottom"][0], name="chassis_bottom", color=grey)
+    if "chassis_bottom" in PARTS:
+        a.add(PARTS["chassis_bottom"][0], name="chassis_bottom", color=grey)
     a.add(PARTS["cradle_front"][0],   name="cradle_front",   color=grey)
     a.add(PARTS["cradle_rear"][0],    name="cradle_rear",    color=grey)
     a.add(PARTS["chassis_top"][0],    name="chassis_top",    color=grey)
@@ -3681,10 +3694,12 @@ def main():
           f"{CAM_PIX[0]}x{CAM_PIX[1]}, {CAM_TILT:+.0f} deg nose-up")
     # The L2 is in this loop because it is what sets LIDAR_SEAT_Z: it hangs over the lens,
     # and a face band with the sensor's underside in it is a camera with no job.
-    for nm, wp in (("chassis_bottom", PARTS["chassis_bottom"][0]),
-                   ("chassis_top", PARTS["chassis_top"][0]),
+    cam_targets = [("chassis_top", PARTS["chassis_top"][0]),
                    ("camera_mount", PARTS["camera_mount"][0]),
-                   ("lidar (L2)", lidar_module())):
+                   ("lidar (L2)", lidar_module())]
+    if "chassis_bottom" in PARTS:
+        cam_targets.insert(0, ("chassis_bottom", PARTS["chassis_bottom"][0]))
+    for nm, wp in cam_targets:
         e = camera_clear(wp)
         if e < -180.0 + 1e-6:
             print(f"  camera view: {nm:14s} out of frame")
