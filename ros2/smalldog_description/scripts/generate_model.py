@@ -370,9 +370,9 @@ print(f"nominal stance: base {Z0*1000:.1f} mm above ground")
 def collisions(name, leg=None):
     if name == "base_link":
         if getattr(R, "FLAT_CHASSIS", False):
-            return [("box", (R.FLAT_BOARD_L/2, R.FLAT_BOARD_W/2, 17.5 + R.FLAT_BOARD_T),
-                     (0, 0, 0), None),
-                    ("box", (R.ROLL_X+R.SLEEVE_LEN/2, R.ROLL_Y+13.11, R.CRADLE_Z1),
+            return [("box", (R.FLAT_BOARD_L/2, R.FLAT_BOARD_W/2, R.FLAT_BOARD_T/2),
+                     (0, 0, 17.5 + R.FLAT_BOARD_T/2), None),
+                    ("box", (R.FLAT_BOARD_L/2 - R.FLAT_CRADLE_INSET, 52.5, 17.5),
                      (0, 0, 0), None)]
         return [("box", (R.BODY_L/2, R.BODY_W/2, (R.BODY_Z1+R.DECK_T-R.BODY_Z0)/2),
                  (0, 0, (R.BODY_Z1+R.DECK_T+R.BODY_Z0)/2), None),
