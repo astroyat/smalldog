@@ -6,9 +6,9 @@
   <material name="servo"><color rgba="0.12 0.12 0.14 1"/></material>
   <link name="base_link">
     <inertial>
-      <origin xyz="-0.007683 0.000040 0.023999" rpy="0 0 0"/>
-      <mass value="1.11826"/>
-      <inertia ixx="0.00270990" ixy="-0.00000035" ixz="0.00029738" iyy="0.01838329" iyz="-0.00000072" izz="0.01980513"/>
+      <origin xyz="-0.007613 0.000040 0.023874" rpy="0 0 0"/>
+      <mass value="1.12853"/>
+      <inertia ixx="0.00271615" ixy="-0.00000034" ixz="0.00029846" iyy="0.01852216" iyz="-0.00000073" izz="0.01994090"/>
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
