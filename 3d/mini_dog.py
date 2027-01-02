@@ -58,6 +58,10 @@ CONN_W, CONN_H, CONN_D = 15.0, 12.0, 6.0   # cable/connector zone on the far end
 CLR, ROTCLR = 0.35, 0.40
 WALL, SLEEVE_W = 2.8, 3.0
 SLEEVE_LEN = 33.0                     # < 2*16.95 so the fork arms never touch it
+SLEEVE_WALL_Y = 6.0                   # uniform 6.0 mm nominal wall (5.65 mm effective after CLR)
+SLEEVE_WALL_X = 6.0                   # uniform 6.0 mm nominal wall -> 57.22 mm length
+SLEEVE_OUT_W  = S_W + 2 * SLEEVE_WALL_Y  # 36.72 mm (matches flat_cradle servo-bay wing height)
+SLEEVE_CHAMFER = 4.5                  # matches flat_cradle outer wing chamfer (wc = 4.5 mm)
 ARM_T      = 4.0
 ARM_R      = 13.5
 ARM_BOT_TOP = -17.90                  # bottom-arm top face (0.4 under the case base)
@@ -196,8 +200,8 @@ THRUST_HEAD_H = 0.00                  # ... and so it stands nothing proud of th
 BODY_L, BODY_W   = 126.0, 92.0
 BODY_Z0, BODY_Z1 = -25.0, 25.0
 DECK_T           = 4.0
-ROLL_X, ROLL_Y, ROLL_Z = 158.0, 36.0, 0.0
-PITCH_X, LEG_Y, PITCH_Z = 158.0, 76.0, -30.0   # pitch axis sits below the roll fork sweep
+ROLL_X, ROLL_Y, ROLL_Z = 158.0, 40.5, 0.0
+PITCH_X, LEG_Y, PITCH_Z = 158.0, 80.5, -30.0   # pitch axis sits below the roll fork sweep
 L_THIGH, L_SHIN  = 75.0, 82.0
 KNEE_Z = PITCH_Z - L_THIGH
 FOOT_Z = KNEE_Z - L_SHIN
@@ -256,13 +260,13 @@ SHIN_PROFILE = (
     #  u      X      Y    bow     r
     (25.0, 27.6, 42.6,  0.0,  1.5),   # buried in the fork spine, 0.2 inside it on every face
     (31.0, 27.6, 42.6,  0.0,  1.5),   # fork outer face - the boss
-    (34.0, 27.4, 37.0, -0.8,  3.5),   # shoulder: the lateral width collapses out of the fork
-    (38.0, 27.0, 28.0, -2.2,  6.5),
-    (43.0, 26.0, 22.6, -3.6,  9.0),
-    (49.0, 25.2, 20.6, -4.4,  9.4),   # blade: near-constant lateral, tapering fore-aft
-    (55.0, 23.4, 19.8, -4.2,  9.0),
-    (61.0, 21.4, 19.2, -3.0,  8.6),
-    (65.0, 20.2, 19.2, -1.6,  8.4),   # waist
+    (34.0, 27.4, 37.0,  0.0,  3.5),   # shoulder: the lateral width collapses out of the fork
+    (38.0, 27.0, 28.0,  0.0,  6.5),
+    (43.0, 26.0, 22.6,  0.0,  9.0),
+    (49.0, 25.2, 20.6,  0.0,  9.4),   # blade: near-constant lateral, tapering fore-aft
+    (55.0, 23.4, 19.8,  0.0,  9.0),
+    (61.0, 21.4, 19.2,  0.0,  8.6),
+    (65.0, 20.2, 19.2,  0.0,  8.4),   # waist
     (69.0, 20.0, 20.4,  0.0,  9.5),   # ankle boss, round, around the 18 mm foot spigot
 )
 SHIN_WALL, SHIN_RIB = 3.2, 2.6                # wall, and the central shear web
@@ -1547,16 +1551,33 @@ def servo_envelope(hub=True, conn=True):
         s = s.union(bxc(S_L-S_AX, S_L-S_AX+CONN_D+14, -CONN_W/2-1, CONN_W/2+1, -CONN_H/2-1, CONN_H/2+1))
     return s
 
-def sleeve(length=SLEEVE_LEN, wall=SLEEVE_W, window=True, lighten=True, clamp=True, clamp_lug=True,
+def sleeve(length=SLEEVE_LEN, wall=None, window=True, lighten=True, clamp=False, clamp_lug=False,
            clamp_r=M3_CLR, clamp_teardrop=False, bed_chamfer=0.0, window_z=None,
-           bed_chamfer_side="+y"):
-    x0, x1 = -S_AX-wall, S_L-S_AX+wall
-    y0, y1 = -S_W/2-wall, S_W/2+wall
-    s = bxc(x0, x1, y0, y1, -length/2, length/2)
+           bed_chamfer_side="+y", corner_chamfer=SLEEVE_CHAMFER, ribs=True):
+    wall_x = SLEEVE_WALL_X if wall is None else wall
+    wall_y = SLEEVE_WALL_Y if wall is None else wall
+    x0, x1 = -S_AX-wall_x, S_L-S_AX+wall_x
+    y0, y1 = -S_W/2-wall_y, S_W/2+wall_y
+    if corner_chamfer > 0.0:
+        c = corner_chamfer
+        pts = [(x0, y0+c), (x0+c, y0), (x1, y0), (x1, y1), (x0+c, y1), (x0, y1-c)]
+        s = (cq.Workplane("XY").polyline(pts).close()
+             .extrude(length).translate((0, 0, -length/2)))
+    else:
+        s = bxc(x0, x1, y0, y1, -length/2, length/2)
     if clamp and clamp_lug:                           # thrust-clamp lug (see THRUST_* above)
         s = s.union(bxc(x0-THRUST_L, x0+2.0, -THRUST_YL, THRUST_YL,
                         -min(THRUST_Z, length/2), min(THRUST_Z, length/2)))
     s = s.cut(servo_case(CLR))
+    if ribs:
+        # Two compliant friction-fit ribs on the shaft-end inner face (0.25 mm proud into the
+        # 0.35 mm CLR gap -> 0.10 mm snug slip/press fit, no thrust screws).
+        rib_w, rib_h = 2.0, 0.25
+        xr0 = -S_AX - CLR - 0.1
+        for sg in (1, -1):
+            yb = sg * THRUST_Y
+            s = s.union(bxc(xr0, -S_AX - CLR + rib_h, yb - rib_w/2, yb + rib_w/2,
+                            -length/2, length/2))
     if window:                                        # cable / connector escape
         wz = (length/2 + 1.0) if window_z is None else window_z
         s = s.cut(bxc(S_L-S_AX-1, x1+1, -CONN_W/2, CONN_W/2, -wz, wz))
@@ -1564,12 +1585,12 @@ def sleeve(length=SLEEVE_LEN, wall=SLEEVE_W, window=True, lighten=True, clamp=Tr
         for sg in (1, -1):
             yb = sg*THRUST_Y
             # clearance the whole way: the bolt is a jack screw, it must reach the case
-            h = cyl(clamp_r, THRUST_L+wall+3.0, (x0-THRUST_L-1, yb, 0), axis=(1,0,0))
+            h = cyl(clamp_r, THRUST_L+wall_x+3.0, (x0-THRUST_L-1, yb, 0), axis=(1,0,0))
             if clamp_teardrop:                        # 45-deg crown in -y_sl (+Z_print)
                 d, a = clamp_r / math.sqrt(2.0), clamp_r * math.sqrt(2.0)
                 pts = [(yb-d, -d), (yb-a, 0.0), (yb-d, d), (yb, 0.0)]
                 h = h.union(cq.Workplane("YZ").polyline(pts).close()
-                            .extrude(THRUST_L+wall+3.0).translate((x0-THRUST_L-1, 0, 0)))
+                            .extrude(THRUST_L+wall_x+3.0).translate((x0-THRUST_L-1, 0, 0)))
             s = s.cut(h)
             if clamp_lug:
                 # nut channel, opening on the lug's own +-y face.  Its floor is THRUST_SEAT of
@@ -1586,7 +1607,7 @@ def sleeve(length=SLEEVE_LEN, wall=SLEEVE_W, window=True, lighten=True, clamp=Tr
                           .extrude(x1-x0+2.0).translate((x0-1.0, 0, 0)))
         elif bed_chamfer_side == "-x":
             for sg in (1, -1):
-                ye = sg * (S_W/2 + wall)
+                ye = sg * (S_W/2 + wall_y)
                 pts = [(x0, ye-sg*c), (x0-0.5, ye-sg*c-sg*0.5), (x0-0.5, ye+sg*0.5), (x0+c, ye)]
                 s = s.cut(cq.Workplane("XY").polyline(pts).close()
                           .extrude(length+2.0).translate((0, 0, -length/2-1.0)))
@@ -1603,9 +1624,9 @@ def sleeve(length=SLEEVE_LEN, wall=SLEEVE_W, window=True, lighten=True, clamp=Tr
         lw, ld, xc = LIGHT_L, LIGHT_D, 14.0
         sides = (1, -1) if lighten is True else lighten
         for sg in sides:
-            c = bxc(xc-(lw-ld)/2, xc+(lw-ld)/2, sg*(S_W/2-1), sg*(S_W/2+wall+1), -ld/2, ld/2)
+            c = bxc(xc-(lw-ld)/2, xc+(lw-ld)/2, sg*(S_W/2-1), sg*(S_W/2+wall_y+1), -ld/2, ld/2)
             for e in (-1, 1):
-                c = c.union(cyl(ld/2, wall+2, (xc+e*(lw-ld)/2, sg*(S_W/2-1), 0), axis=(0,sg,0)))
+                c = c.union(cyl(ld/2, wall_y+2, (xc+e*(lw-ld)/2, sg*(S_W/2-1), 0), axis=(0,sg,0)))
             s = s.cut(c)
     return s
 
@@ -1658,7 +1679,7 @@ def head_clear():
     return gap, spare_p, spare_d
 
 def fork(spine_r0=SPINE_R0, spine_r1=SPINE_R1, spine_w=SPINE_W, ties=True, arm_x1=0.0,
-         teardrop=False):
+         teardrop=False, arm_r=ARM_R):
     """distal-link end; link direction is servo -X.  ties: the two cable-tie slot pairs
     in the driven arm (FORK_TIE_*) - every fork but the shin's, which no lead crosses.
     teardrop: False, True/'-y' (crown in -Y_fork + 45-deg tangent ramps to +-spine_w/2),
@@ -1684,11 +1705,11 @@ def fork(spine_r0=SPINE_R0, spine_r1=SPINE_R1, spine_w=SPINE_W, ties=True, arm_x
             c = c.union(cq.Workplane("XY").polyline(pts).close().extrude(40).translate((0,0,z0)))
         return c
     def arm(z0, z1):
-        a = cyl(ARM_R, z1-z0, (0,0,z0))
+        a = cyl(arm_r, z1-z0, (0,0,z0))
         a = a.union(bxc(-spine_r1, arm_x1, -spine_w/2, spine_w/2, z0, z1))
-        if td_dir == "-y":                            # symmetric 45-deg tangent ramps to disc
-            t = ARM_R / math.sqrt(2.0)
-            xb = ARM_R * math.sqrt(2.0) - spine_w / 2.0
+        if td_dir == "-y" and arm_r < spine_w / 2.0 - 0.1:  # symmetric 45-deg tangent ramps to disc
+            t = arm_r / math.sqrt(2.0)
+            xb = arm_r * math.sqrt(2.0) - spine_w / 2.0
             for sy in (1.0, -1.0):
                 pts = [(0.0, sy*spine_w/2), (xb, sy*spine_w/2), (t, sy*t), (0.0, sy*t)]
                 a = a.union(cq.Workplane("XY").polyline(pts).close().extrude(z1-z0).translate((0,0,z0)))
@@ -1893,28 +1914,38 @@ def cradle_screws():
     return h
 
 def flat_cradle(front=True):
-    """Optimized procedural hip-roll cradle (61 x 100 x 45 mm) for FLAT_CHASSIS.
+    """Optimized procedural hip-roll cradle (61 x 109.5 x 45 mm) for FLAT_CHASSIS.
     - Solid full-height inner & outer piers around all four M6 mounting holes rising
       FLAT_CRADLE_TOP_RISE (10 mm) above the servo wings to z = FLAT_CRADLE_TOP_Z (27.5 mm)
-      so the hip bracket clears chassis_top through +20 deg of outward roll.
-    - Exact ST3215 form-fit servo bays centered on ROLL_X (z = -17.5..+17.5) with M3
-      thrust-clamp holes through both outboard walls and a vertical cable tunnel.
-    - 45-deg chamfered outboard wing corners staying inside r < 20 mm of the roll axis
-      so the hip-roll fork clears through +-50 deg."""
+      so the hip bracket clears chassis_top through +-90 deg roll.
+    - Exact ST3215 form-fit servo bays centered on ROLL_X (z = -17.5..+17.5) with
+      friction-fit retention ribs and a front retainer block holding the servo from
+      sliding forward while clearing the horn/hub and roll fork.
+    - Split horizontally at z = 0 by flat_cradle_halves() so top and bottom halves
+      sandwich both servos and clamp together with the four M6 bolts."""
     x_out = FLAT_BOARD_L / 2.0 - FLAT_CRADLE_INSET   # 187.5
     x_in  = x_out - 61.0                             # 126.5
     z_top = FLAT_CRADLE_TOP_Z                        # 27.5
+    hz    = SLEEVE_OUT_W / 2.0                       # 18.36 mm (6.0 mm nominal wall)
     # Center body spanning inner & outer solid M6 piers (|y| <= 21.5 clears roll fork arms)
-    s = bxc(x_in, x_out, -21.5, 21.5, -17.5, z_top)
-    # Servo-bay wings centered on ROLL_X (length = SLEEVE_LEN = 33.0, |y| <= 50.0, z = +-17.5)
+    s = bxc(x_in, x_out, -21.5, 21.5, -hz, z_top)
+    # Servo-bay wings centered on ROLL_X (length = SLEEVE_LEN = 33.0, z = +-hz)
     wx0, wx1 = ROLL_X - SLEEVE_LEN / 2.0, ROLL_X + SLEEVE_LEN / 2.0   # 141.5 .. 174.5
-    wy_out, wc = 50.0, 4.5
+    wy_out, wc = ROLL_Y + S_AX + SLEEVE_WALL_X, SLEEVE_CHAMFER         # 56.61 mm (113.22 mm total)
     wing_pts = [
-        (21.0, -17.5), (wy_out - wc, -17.5), (wy_out, -17.5 + wc),
-        (wy_out, 17.5 - wc), (wy_out - wc, 17.5), (21.0, 17.5),
+        (21.0, -hz), (wy_out - wc, -hz), (wy_out, -hz + wc),
+        (wy_out, hz - wc), (wy_out - wc, hz), (21.0, hz),
     ]
     wing = cq.Workplane("YZ").polyline(wing_pts).close().extrude(wx1 - wx0).translate((wx0, 0, 0))
-    s = s.union(wing).union(mirY(wing))
+    # Front retainer block (x = wx1 .. wx1 + 3.0 = 174.5 .. 177.5) flush with the wing profile,
+    # keeping the servo from sliding forward while staying behind the driven fork arm (178.3).
+    front_prof = cq.Workplane("YZ").polyline(wing_pts).close().extrude(3.0).translate((wx1, 0, 0))
+    front_blk = front_prof.intersect(
+        bxc(wx1 - 0.1, wx1 + 3.1, 21.0, wy_out + 0.1, 13.0, hz + 0.1)
+        .union(bxc(wx1 - 0.1, wx1 + 3.1, 21.0, wy_out + 0.1, -hz - 0.1, -13.0))
+        .union(bxc(wx1 - 0.1, wx1 + 3.1, ROLL_Y + S_AX + CLR - 0.1, wy_out + 0.1, -hz - 0.1, hz + 0.1))
+    )
+    s = s.union(wing).union(mirY(wing)).union(front_blk).union(mirY(front_blk))
     # Hollow central cavity between the solid piers (keeps 13.65 mm inner & 11.65 mm outer piers)
     x_cav0 = ROLL_X - S_H / 2.0 - CLR                # 140.15
     x_cav1 = ROLL_X + S_H / 2.0 + CLR                # 175.85
@@ -1924,30 +1955,68 @@ def flat_cradle(front=True):
     # Exact ST3215 form-fit servo bays on both +Y and -Y
     bay = mv(servo_case(CLR), ROLL_LOC)
     s = s.cut(bay).cut(mirY(bay))
-    # M3 thrust-clamp holes (self-tapping, teardrop-crowned in -X = +Z_print) on outboard walls
-    r_th = M3_TAP
-    d_th, a_th = r_th / math.sqrt(2.0), r_th * math.sqrt(2.0)
+    # Two compliant friction-fit ribs on each bay's outboard inner face (0.25 mm proud into
+    # the 0.35 mm CLR gap -> 0.10 mm snug slip/press fit, no thrust screws).
+    rib_w, rib_h = 2.0, 0.25
+    y_rib_wall = ROLL_Y + S_AX + CLR
     for sz in (-1.0, 1.0):
         zc = sz * THRUST_Y
-        th = cyl(r_th, 10.0, (ROLL_X, 44.0, zc), axis=(0, 1, 0))
-        th = th.union(cq.Workplane("XZ")
-                      .polyline([(ROLL_X - d_th, zc - d_th), (ROLL_X - a_th, zc),
-                                 (ROLL_X - d_th, zc + d_th), (ROLL_X, zc)])
-                      .close().extrude(10.0).translate((0, 44.0, 0)))
-        s = s.cut(th).cut(mirY(th))
+        rib = bxc(wx0, wx1, y_rib_wall - rib_h, y_rib_wall + 0.1, zc - rib_w/2, zc + rib_w/2)
+        s = s.union(rib).union(mirY(rib))
     # Four vertical M6 mounting holes matching FLAT_CRADLE_HOLES, teardrop-crowned in -X (+Z_print)
     r6 = FLAT_BOARD_HOLE_D / 2.0
     d6, a6 = r6 / math.sqrt(2.0), r6 * math.sqrt(2.0)
-    h_len = (z_top + 17.5) + 6.0
+    h_len = (z_top + hz) + 6.0
     for dx, y in FLAT_CRADLE_HOLES:
         px = FLAT_BOARD_L / 2.0 - dx
-        h = cyl(r6, h_len, (px, y, -20.5))
+        h = cyl(r6, h_len, (px, y, -hz - 3.0))
         h = h.union(cq.Workplane("XY")
                     .polyline([(px - d6, y - d6), (px - a6, y),
                                (px - d6, y + d6), (px, y)])
-                    .close().extrude(h_len).translate((0, 0, -20.5)))
+                    .close().extrude(h_len).translate((0, 0, -hz - 3.0)))
         s = s.cut(h)
     return s if front else mirX(s)
+
+def flat_cradle_halves(front=True):
+    """Split flat_cradle() horizontally at z = 0.0 mm into (top, bot) halves so the
+    two roll servos are sandwiched between top and bottom cradles and clamped together
+    by the four vertical M6 bolts.
+
+    Includes print-safe locating tongues (+Z on cradle_bot, bottom face flat on bed)
+    and matching grooves (recessed into cradle_top, split face flat on bed) on both
+    outboard wing walls and the front center pier to lock X/Y shear with zero supports."""
+    c = flat_cradle(front)
+    x_out = FLAT_BOARD_L / 2.0 - FLAT_CRADLE_INSET + 5.0
+    y_lim = ROLL_Y + S_AX + SLEEVE_WALL_X + 5.0
+    top = c.intersect(bxc(-x_out, x_out, -y_lim, y_lim, 0.0, FLAT_CRADLE_TOP_Z + 2.0))
+    bot = c.intersect(bxc(-x_out, x_out, -y_lim, y_lim, -(SLEEVE_OUT_W / 2.0) - 2.0, 0.0))
+
+    # Tongue & groove dimensions (2.0 mm thick tongues, 0.15 mm clearance/side, 0.4 mm depth
+    # clearance so halves seat tightly on the z = 0 split plane rather than bottoming out).
+    tg_h, gr_d, tg_clr = 2.0, 2.4, 0.15
+    y_bay_out = ROLL_Y + S_AX + CLR
+    wy_out = ROLL_Y + S_AX + SLEEVE_WALL_X
+    yc_w = 0.5 * (y_bay_out + wy_out)            # center of outboard wall
+    tw_y = 2.0                                    # 2.0 mm tongue / 2.3 mm groove (1.68 mm walls)
+    tx0, tx1 = ROLL_X - 13.0, ROLL_X + 13.0      # 145.0 .. 171.0 (26 mm along X)
+
+    # Front center pier tongue (clear of M6 holes at y = +-15, x = 180.5 -> |y| <= 8.0)
+    xc_f = 0.5 * ((ROLL_X + S_H / 2.0 + CLR) + (FLAT_BOARD_L / 2.0 - FLAT_CRADLE_INSET))  # 181.675
+    tw_x = 2.0                                    # 2.0 mm tongue / 2.3 mm groove
+    ty0, ty1 = -8.0, 8.0                          # 16 mm along Y
+
+    tongue = (bxc(tx0, tx1, yc_w - tw_y/2, yc_w + tw_y/2, -0.1, tg_h)
+              .union(bxc(tx0, tx1, -yc_w - tw_y/2, -yc_w + tw_y/2, -0.1, tg_h))
+              .union(bxc(xc_f - tw_x/2, xc_f + tw_x/2, ty0, ty1, -0.1, tg_h)))
+    groove = (bxc(tx0 - tg_clr, tx1 + tg_clr, yc_w - tw_y/2 - tg_clr, yc_w + tw_y/2 + tg_clr, -0.1, gr_d)
+              .union(bxc(tx0 - tg_clr, tx1 + tg_clr, -yc_w - tw_y/2 - tg_clr, -yc_w + tw_y/2 + tg_clr, -0.1, gr_d))
+              .union(bxc(xc_f - tw_x/2 - tg_clr, xc_f + tw_x/2 + tg_clr, ty0 - tg_clr, ty1 + tg_clr, -0.1, gr_d)))
+    if not front:
+        tongue = mirX(tongue)
+        groove = mirX(groove)
+    bot = bot.union(tongue)
+    top = top.cut(groove)
+    return top, bot
 
 def cradle(front=True):
     """One end of the robot's hip-roll cradle, as ONE printed part: two sleeves, the rail
@@ -2840,13 +2909,14 @@ def camera_clear(wp):
 # PART: hip_bracket / thigh / shin / foot
 # =====================================================================================
 def hip_bracket():
-    x0, x1 = PITCH_X-S_W/2-SLEEVE_W, PITCH_X+S_W/2+SLEEVE_W
-    ys, ye = ROLL_Y+SPINE_R0-1.0, LEG_Y+SLEEVE_LEN/2
+    x0, x1 = PITCH_X-SLEEVE_OUT_W/2, PITCH_X+SLEEVE_OUT_W/2
+    ys, ye = ROLL_Y+SPINE_R0-0.1, LEG_Y+SLEEVE_LEN/2
     # Solid shelf: roll spine -> pitch sleeve (removing the 2 mm internal air slot improves
     # stiffness and eliminates an unprintable internal ceiling overhang).
     b = bxc(x0, x1, ys, ye, ROLL_Z-17.5, ROLL_Z-9.5)
-    b = b.union(bxc(x0, x1, ys, LEG_Y-S_W/2-SLEEVE_W,                  # web down the inboard face
-                    ROLL_Z-17.5, ROLL_Z+8.0))
+    if LEG_Y - SLEEVE_LEN/2 > ys:
+        b = b.union(bxc(x0, x1, ys, LEG_Y - SLEEVE_LEN/2,              # web down the inboard face
+                        ROLL_Z-17.5, ROLL_Z+8.0))
     # ramp away the step where the shelf hangs below the fork spine (ROLL_Z-14): a sharp
     # re-entrant corner there has no converged stress, only a mesh-dependent one.
     #
@@ -2864,7 +2934,7 @@ def hip_bracket():
               .close().extrude(x1-x0+8).translate((x0-4, 0, 0)))
     # Widen roll-fork spine to match the pitch sleeve and teardrop holes in -Y_fork (+Z_robot = +Z_print).
     # Bound the pitch-sleeve cable window in Z and keep both bending walls solid (lighten=False).
-    s = mv(fork(spine_w=S_W+2*SLEEVE_W, teardrop=True), ROLL_LOC).union(
+    s = mv(fork(spine_w=SLEEVE_OUT_W, teardrop=True, arm_r=SLEEVE_OUT_W/2.0), ROLL_LOC).union(
         mv(sleeve(clamp_lug=False, clamp_r=M3_TAP, lighten=False, window_z=CONN_H/2+1.5,
                   bed_chamfer=0.4, bed_chamfer_side="-x"), PITCH_LOC)).union(b)
     return s.cut(env_all("roll"))          # its fork bolts to the roll hubs
@@ -2873,12 +2943,13 @@ def thigh():
     # Flat-on-side printing (-X up, +X on bed): bounded cable window ties the front sleeve
     # wall together (major stall-stress reduction and closed-bridge roof), solid side walls
     # (lighten=False), teardrop bolt/center/clamp holes, and smooth symmetric fork ramps.
-    s = mv(fork(spine_w=S_W+2*SLEEVE_W, arm_x1=0.0, teardrop=True), PITCH_LOC).union(
+    s = mv(fork(spine_w=SLEEVE_OUT_W, arm_x1=0.0, teardrop=True,
+                arm_r=SLEEVE_OUT_W/2.0), PITCH_LOC).union(
         mv(sleeve(clamp_lug=False, clamp_r=M3_TAP, clamp_teardrop=True, bed_chamfer=0.4,
                   lighten=False, window_z=CONN_H/2+1.5), KNEE_LOC))
-    x0, x1 = PITCH_X-S_W/2-SLEEVE_W, PITCH_X+S_W/2+SLEEVE_W
+    x0, x1 = PITCH_X-SLEEVE_OUT_W/2, PITCH_X+SLEEVE_OUT_W/2
     y0, y1 = LEG_Y-SLEEVE_LEN/2, LEG_Y+SLEEVE_LEN/2
-    s = s.union(bxc(x0, x1, y0, y1, KNEE_Z+S_L-S_AX+SLEEVE_W, PITCH_Z-SPINE_R0-3.0))  # solid box beam
+    s = s.union(bxc(x0, x1, y0, y1, KNEE_Z+S_L-S_AX+SLEEVE_WALL_X, PITCH_Z-SPINE_R0-3.0))  # solid box beam
     # 45-deg gussets under both sides of the fork spine for reduced bending stress concentration
     # at the spine step.
     fy0, fy1 = LEG_Y + FORK_Y0, LEG_Y + FORK_Y1
@@ -2891,10 +2962,13 @@ def thigh():
           .polyline([(y1-0.5, zf+0.5), (fy1, zf+0.5), (fy1, zf), (y1, zf-dy1), (y1-0.5, zf-dy1)])
           .close().extrude(x1 - x0).translate((x0, 0, 0)))
     s = s.union(g0).union(g1)
-    # Cable-tie slots + internal pass-through channel on the -X face.
+    # Symmetric cable-tie slots + internal pass-through channels on both -X and +X faces
+    # so thigh_A rotated 180° around Z fits FR/RL identically.
     for z in (PITCH_Z-34.0, PITCH_Z-44.0):
         s = s.cut(bxc(x0-1, x0+4, LEG_Y-3, LEG_Y+3, z, z+2.6))
-    s = s.cut(bxc(x0+2.6, x0+5.5, LEG_Y-3, LEG_Y+3, PITCH_Z-44.0, PITCH_Z-34.0+2.6))  # tie pass-through
+        s = s.cut(bxc(x1-4, x1+1, LEG_Y-3, LEG_Y+3, z, z+2.6))
+    s = s.cut(bxc(x0+2.6, x0+5.5, LEG_Y-3, LEG_Y+3, PITCH_Z-44.0, PITCH_Z-34.0+2.6))
+    s = s.cut(bxc(x1-5.5, x1-2.6, LEG_Y-3, LEG_Y+3, PITCH_Z-44.0, PITCH_Z-34.0+2.6))
     return s.cut(env_all("pitch"))         # its fork bolts to the pitch hubs
 
 _SHIN_F = []
@@ -2933,13 +3007,14 @@ def shin():
     zf = FOOT_Z
     # Vertical ankle-down printing (+Z up): teardrop fork holes in +X_fork (+Z_robot = +Z_print)
     # and 45-deg transition gussets under the fork spine for support-free printing.
-    s = mv(fork(ties=False, teardrop="+x"), KNEE_LOC).union(shin_beam())
+    s = mv(fork(spine_w=SLEEVE_OUT_W, arm_r=SLEEVE_OUT_W/2.0, ties=False, teardrop="+x"),
+           KNEE_LOC).union(shin_beam())
     # 45-deg flare under the knee fork spine (Y = 46.2 -> 36.0 shoulder) so the
     # fork spine outer corners transition cleanly into the shin shoulder with zero lip.
     fy0, fy1 = LEG_Y + FORK_Y0, LEG_Y + FORK_Y1
     by0, by1 = LEG_Y - 18.0, LEG_Y + 18.0
     zf_sp = KNEE_Z - SPINE_R1
-    sx0, sx1 = PITCH_X - SPINE_W / 2.0, PITCH_X + SPINE_W / 2.0
+    sx0, sx1 = PITCH_X - SLEEVE_OUT_W / 2.0, PITCH_X + SLEEVE_OUT_W / 2.0
     dy0, dy1 = by0 - fy0, fy1 - by1
     if dy0 > 0.1:
         s = s.union(cq.Workplane("YZ")
@@ -3083,8 +3158,7 @@ def rom_scan_all(step=ROM_STEP):
         build()
     w = SCAN_WINDOW
     roll_static = (PARTS["cradle_front"][0]
-                   .union(mv(servo_dummy(), ROLL_LOC))
-                   .union(mv(thrust_bolts(), ROLL_LOC)))
+                   .union(mv(servo_dummy(), ROLL_LOC)))
     if "chassis_bottom" in PARTS:
         roll_static = roll_static.union(PARTS["chassis_bottom"][0])
     return {
@@ -3094,13 +3168,11 @@ def rom_scan_all(step=ROM_STEP):
                              lo=-w["hip_roll"], hi=w["hip_roll"], step=step),
         "hip_pitch": rom_scan(thigh().union(mv(fork_screws(), PITCH_LOC)),
                               hip_bracket().union(mv(servo_dummy(), PITCH_LOC))
-                                           .union(mv(thrust_bolts(), PITCH_LOC))
                                            .union(mv(fork_screws(), ROLL_LOC)),
                               (PITCH_X, LEG_Y, PITCH_Z),
                               lo=-w["hip_pitch"], hi=w["hip_pitch"], step=step),
         "knee": rom_scan(shin().union(mv(fork_screws(), KNEE_LOC)),
                          thigh().union(mv(servo_dummy(), KNEE_LOC))
-                                .union(mv(thrust_bolts(), KNEE_LOC))
                                 .union(mv(fork_screws(), PITCH_LOC)),
                          (PITCH_X, LEG_Y, KNEE_Z),
                          lo=-w["knee"], hi=w["knee"], step=step),
@@ -3538,6 +3610,8 @@ def main():
     rows = []
     print("\n  part                qty   volume   est.mass    print bbox (mm)")
     for name, (wp, qty, note) in PARTS.items():
+        if FLAT_CHASSIS and name in ("cradle_front", "cradle_rear"):
+            continue
         shp = wp.val()
         # Volume, not just isValid().  A boolean that fails on a degenerate contact - two
         # coincident faces, a tangency - comes back inverted rather than broken: OCC raises
@@ -3596,17 +3670,7 @@ def main():
     else:
         print(f"  foot bolt:   M3 x {FOOT_BOLT_L:.0f} clears the sole, {reach:+.1f} mm past"
               f" the nut, {spare:+.1f} mm of shin bore to spare")
-    # The clamp screw against the fork spine it lives under.  This is the invariant the
-    # first assembled leg broke: every printed solid passed, and the joint still bound,
-    # because the thing sticking out was a screw and no screw was in the model.
-    r, margin = thrust_clear()
-    if margin < 0:
-        print(f"  !! THRUST CLAMP  reaches r = {r:.2f}, inside the {SPINE_R0:.1f} the fork"
-              f" spine sweeps - the joint binds on its own clamp screws")
-    else:
-        kind = "set screw" if THRUST_HEAD_H <= 0 else f"head @{THRUST_HEAD_D:.1f}"
-        print(f"  clamp clear: M3 x {THRUST_BOLT_L:.0f} {kind} reaches r = {r:.2f} vs the"
-              f" spine's {SPINE_R0:.1f} ({margin:+.2f} mm)")
+    print("  servo hold:  2 x 2.0 x 0.25 mm friction-fit ribs per bay (0.10 mm gap, no thrust screws)")
     # The hub screws themselves: the passive head against the gusset, the tip against the
     # case.  Same kind of defect as the clamp screw - the part in the way is hardware.
     gap, sp, sd = head_clear()
@@ -3692,6 +3756,26 @@ def main():
     a.save(os.path.join(OUT, "mini_dog_assembly.step"))
     cq.exporters.export(a.toCompound(), os.path.join(OUT, "stl", "mini_dog_assembly.stl"),
                         tolerance=0.05, angularTolerance=0.2)
+    if FLAT_CHASSIS:
+        c_top, c_bot = flat_cradle_halves(True)
+        for nm, wp, note in (("cradle_top", c_top, "(split face down, recessed groove)"),
+                             ("cradle_bot", c_bot, "(bottom face down, tongue up)")):
+            cq.exporters.export(wp, os.path.join(OUT, "step", f"{nm}.step"))
+            bb = wp.val().BoundingBox()
+            pw = wp.translate((-bb.xmin, -bb.ymin, -bb.zmin))
+            cq.exporters.export(pw, os.path.join(OUT, "stl", f"{nm}.stl"),
+                                tolerance=0.02, angularTolerance=0.15)
+            bb = pw.val().BoundingBox()
+            v = wp.val().Volume() / 1000.0
+            m = v * part_rho("cradle_front")
+            ok = wp.val().isValid() and wp.val().Volume() > 0.0 and len(wp.val().Solids()) == 1
+            rows.append({"part": nm, "qty": 2, "volume_cm3": round(v, 1),
+                         "est_mass_g": round(m, 1),
+                         "print_bbox_mm": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
+                         "valid": ok, "note": f"PETG/ASA, 5 walls, 40% - {note.strip('()')}"})
+            print(f"  {nm:18s} x2  {v:7.1f} cm3 {m:7.1f} g   "
+                  f"{bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:6.1f}  {note}"
+                  f"{'' if ok else '   !! INVALID'}")
     tm = sum(r["est_mass_g"]*r["qty"] for r in rows)
     carried = (N_SERVO*SERVO_KG + ELECTRONICS_KG + IMU_KG + BUCK_KG)*1000.0
     print(f"\n  printed mass  ~{tm:.0f} g   + {N_SERVO} servos {N_SERVO*SERVO_KG*1000:.0f} g"

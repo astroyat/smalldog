@@ -278,8 +278,9 @@ def body_boxes_m():
         return [
             (md.FLAT_BOARD_L / 1000.0, md.FLAT_BOARD_W / 1000.0,
              md.FLAT_BOARD_T / 1000.0, (md.FLAT_CRADLE_TOP_Z + md.FLAT_BOARD_T / 2.0) / 1000.0),
-            ((md.FLAT_BOARD_L - 2.0 * md.FLAT_CRADLE_INSET) / 1000.0, 100.0 / 1000.0,
-             35.0 / 1000.0, 0.0),
+            ((md.FLAT_BOARD_L - 2.0 * md.FLAT_CRADLE_INSET) / 1000.0,
+             (2.0 * (md.ROLL_Y + md.S_AX + md.SLEEVE_WALL_X)) / 1000.0,
+             md.SLEEVE_OUT_W / 1000.0, 0.0),
         ]
     return [(md.BODY_L / 1000.0, md.BODY_W / 1000.0,
              (md.BODY_Z1 - md.BODY_Z0) / 1000.0, (md.BODY_Z0 + md.BODY_Z1) / 2000.0)]
