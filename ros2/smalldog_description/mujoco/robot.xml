@@ -31,7 +31,7 @@
   <worldbody>
     <body name="base_link" pos="0 0 0.1807" childclass="mujoco">
       <freejoint name="base_freejoint"/>
-      <inertial pos="-0.007967 0.000042 0.024968" mass="1.07848" fullinertia="0.00247549 0.01730590 0.01856698 -0.00000036 0.00028906 -0.00000068"/>
+      <inertial pos="-0.007683 0.000040 0.023999" mass="1.11826" fullinertia="0.00270990 0.01838329 0.01980513 -0.00000035 0.00029738 -0.00000072"/>
       <geom class="visual" type="mesh" mesh="base_link"/>
       <geom class="servo" type="mesh" mesh="fl_roll_servo"/>
       <geom class="servo" type="mesh" mesh="fr_roll_servo"/>
@@ -46,21 +46,21 @@
       <geom name="camera_body" type="cylinder" group="2" contype="0" conaffinity="0" size="0.007 0.0081" pos="0.0700322 0 0.0248397" quat="0.525483 0.473147 0.473147 0.525483" rgba="0.1 0.1 0.12 1"/>
       <site name="gps" pos="-0.05200 0.00000 0.10420" size="0.004" rgba="0.2 0.8 0.4 1"/>
       <geom name="gps_body" class="visual" type="box" size="0.01800 0.01300 0.00605" pos="-0.05200 0.00000 0.10265" rgba="0.15 0.15 0.17 1"/>
-      <body name="fl_hip" pos="0.15800 0.03600 0.00000">
-        <joint name="fl_roll" axis="1 0 0" range="-0.8427 0.8427"/>
-        <inertial pos="0.000226 0.009402 -0.014267" mass="0.09168" fullinertia="0.00005194 0.00003306 0.00004191 -0.00000028 -0.00000030 -0.00000160"/>
+      <body name="fl_hip" pos="0.15800 0.04050 0.00000">
+        <joint name="fl_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <inertial pos="0.000247 0.014123 -0.014422" mass="0.11353" fullinertia="0.00007995 0.00004859 0.00006563 -0.00000016 -0.00000040 0.00000092"/>
         <geom class="visual" type="mesh" mesh="fl_hip"/>
         <geom class="servo" type="mesh" mesh="fl_pitch_servo"/>
         <geom class="collision" type="box" size="0.01536 0.01650 0.02560" pos="0.00000 0.04000 -0.04750"/>
         <body name="fl_thigh" pos="0.00000 0.04000 -0.03000">
-          <joint name="fl_pitch" axis="0 1 0" range="-1.3663 1.3663"/>
-          <inertial pos="0.000032 0.000333 -0.051593" mass="0.10373" fullinertia="0.00006978 0.00006220 0.00002338 0.00000000 -0.00000006 -0.00000076"/>
+          <joint name="fl_pitch" axis="0 1 0" range="-1.0172 1.0172"/>
+          <inertial pos="-0.000001 0.000348 -0.051563" mass="0.12740" fullinertia="0.00009592 0.00009021 0.00003278 -0.00000000 -0.00000001 -0.00000111"/>
           <geom class="visual" type="mesh" mesh="fl_thigh"/>
           <geom class="servo" type="mesh" mesh="fl_knee_servo"/>
           <geom class="collision" type="box" size="0.01536 0.01650 0.03500" pos="0.00000 0.00000 -0.04400"/>
           <body name="fl_shin" pos="0.00000 0.00000 -0.07500">
-            <joint name="fl_knee" axis="0 1 0" range="-1.8899 1.8899"/>
-            <inertial pos="-0.001114 0.000540 -0.039448" mass="0.05117" fullinertia="0.00003462 0.00002980 0.00001048 -0.00000004 -0.00000052 -0.00000041"/>
+            <joint name="fl_knee" axis="0 1 0" range="-1.7153 1.7153"/>
+            <inertial pos="0.000000 0.000675 -0.035837" mass="0.05945" fullinertia="0.00004433 0.00003860 0.00001489 -0.00000000 0.00000000 -0.00000054"/>
             <geom class="visual" type="mesh" mesh="fl_shin"/>
             <geom class="collision" type="capsule" size="0.01200" fromto="0.00000 0.00000 -0.00800 0.00000 0.00000 -0.06900"/>
             <geom name="fl_foot" class="foot" type="sphere" size="0.01300" pos="0.00000 0.00000 -0.08200"/>
@@ -68,21 +68,21 @@
           </body>
         </body>
       </body>
-      <body name="fr_hip" pos="0.15800 -0.03600 0.00000">
-        <joint name="fr_roll" axis="1 0 0" range="-0.8427 0.8427"/>
-        <inertial pos="0.000226 -0.009402 -0.014267" mass="0.09168" fullinertia="0.00005194 0.00003306 0.00004191 0.00000028 -0.00000030 0.00000160"/>
+      <body name="fr_hip" pos="0.15800 -0.04050 0.00000">
+        <joint name="fr_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <inertial pos="0.000247 -0.014123 -0.014422" mass="0.11353" fullinertia="0.00007995 0.00004859 0.00006563 0.00000016 -0.00000040 -0.00000092"/>
         <geom class="visual" type="mesh" mesh="fr_hip"/>
         <geom class="servo" type="mesh" mesh="fr_pitch_servo"/>
         <geom class="collision" type="box" size="0.01536 0.01650 0.02560" pos="0.00000 -0.04000 -0.04750"/>
         <body name="fr_thigh" pos="0.00000 -0.04000 -0.03000">
-          <joint name="fr_pitch" axis="0 1 0" range="-1.3663 1.3663"/>
-          <inertial pos="0.000032 -0.000333 -0.051593" mass="0.10373" fullinertia="0.00006978 0.00006220 0.00002338 -0.00000000 -0.00000006 0.00000076"/>
+          <joint name="fr_pitch" axis="0 1 0" range="-1.0172 1.0172"/>
+          <inertial pos="-0.000001 -0.000348 -0.051563" mass="0.12740" fullinertia="0.00009592 0.00009021 0.00003278 0.00000000 -0.00000001 0.00000111"/>
           <geom class="visual" type="mesh" mesh="fr_thigh"/>
           <geom class="servo" type="mesh" mesh="fr_knee_servo"/>
           <geom class="collision" type="box" size="0.01536 0.01650 0.03500" pos="0.00000 0.00000 -0.04400"/>
           <body name="fr_shin" pos="0.00000 0.00000 -0.07500">
-            <joint name="fr_knee" axis="0 1 0" range="-1.8899 1.8899"/>
-            <inertial pos="-0.001114 -0.000540 -0.039448" mass="0.05117" fullinertia="0.00003462 0.00002980 0.00001048 0.00000004 -0.00000052 0.00000041"/>
+            <joint name="fr_knee" axis="0 1 0" range="-1.7153 1.7153"/>
+            <inertial pos="0.000000 -0.000675 -0.035837" mass="0.05945" fullinertia="0.00004433 0.00003860 0.00001489 0.00000000 0.00000000 0.00000054"/>
             <geom class="visual" type="mesh" mesh="fr_shin"/>
             <geom class="collision" type="capsule" size="0.01200" fromto="0.00000 0.00000 -0.00800 0.00000 0.00000 -0.06900"/>
             <geom name="fr_foot" class="foot" type="sphere" size="0.01300" pos="0.00000 0.00000 -0.08200"/>
@@ -90,21 +90,21 @@
           </body>
         </body>
       </body>
-      <body name="rl_hip" pos="-0.15800 0.03600 0.00000">
-        <joint name="rl_roll" axis="1 0 0" range="-0.8427 0.8427"/>
-        <inertial pos="-0.000226 0.009402 -0.014267" mass="0.09168" fullinertia="0.00005194 0.00003306 0.00004191 0.00000028 0.00000030 -0.00000160"/>
+      <body name="rl_hip" pos="-0.15800 0.04050 0.00000">
+        <joint name="rl_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <inertial pos="-0.000247 0.014123 -0.014422" mass="0.11353" fullinertia="0.00007995 0.00004859 0.00006563 0.00000016 0.00000040 0.00000092"/>
         <geom class="visual" type="mesh" mesh="rl_hip"/>
         <geom class="servo" type="mesh" mesh="rl_pitch_servo"/>
         <geom class="collision" type="box" size="0.01536 0.01650 0.02560" pos="0.00000 0.04000 -0.04750"/>
         <body name="rl_thigh" pos="0.00000 0.04000 -0.03000">
-          <joint name="rl_pitch" axis="0 1 0" range="-1.3663 1.3663"/>
-          <inertial pos="-0.000032 0.000333 -0.051593" mass="0.10373" fullinertia="0.00006978 0.00006220 0.00002338 -0.00000000 0.00000006 -0.00000076"/>
+          <joint name="rl_pitch" axis="0 1 0" range="-1.0172 1.0172"/>
+          <inertial pos="0.000001 0.000348 -0.051563" mass="0.12740" fullinertia="0.00009592 0.00009021 0.00003278 0.00000000 0.00000001 -0.00000111"/>
           <geom class="visual" type="mesh" mesh="rl_thigh"/>
           <geom class="servo" type="mesh" mesh="rl_knee_servo"/>
           <geom class="collision" type="box" size="0.01536 0.01650 0.03500" pos="0.00000 0.00000 -0.04400"/>
           <body name="rl_shin" pos="0.00000 0.00000 -0.07500">
-            <joint name="rl_knee" axis="0 1 0" range="-1.8899 1.8899"/>
-            <inertial pos="0.001114 0.000540 -0.039448" mass="0.05117" fullinertia="0.00003462 0.00002980 0.00001048 0.00000004 0.00000052 -0.00000041"/>
+            <joint name="rl_knee" axis="0 1 0" range="-1.7153 1.7153"/>
+            <inertial pos="-0.000000 0.000675 -0.035837" mass="0.05945" fullinertia="0.00004433 0.00003860 0.00001489 0.00000000 -0.00000000 -0.00000054"/>
             <geom class="visual" type="mesh" mesh="rl_shin"/>
             <geom class="collision" type="capsule" size="0.01200" fromto="0.00000 0.00000 -0.00800 0.00000 0.00000 -0.06900"/>
             <geom name="rl_foot" class="foot" type="sphere" size="0.01300" pos="0.00000 0.00000 -0.08200"/>
@@ -112,21 +112,21 @@
           </body>
         </body>
       </body>
-      <body name="rr_hip" pos="-0.15800 -0.03600 0.00000">
-        <joint name="rr_roll" axis="1 0 0" range="-0.8427 0.8427"/>
-        <inertial pos="-0.000226 -0.009402 -0.014267" mass="0.09168" fullinertia="0.00005194 0.00003306 0.00004191 -0.00000028 0.00000030 0.00000160"/>
+      <body name="rr_hip" pos="-0.15800 -0.04050 0.00000">
+        <joint name="rr_roll" axis="1 0 0" range="-1.5408 1.5408"/>
+        <inertial pos="-0.000247 -0.014123 -0.014422" mass="0.11353" fullinertia="0.00007995 0.00004859 0.00006563 -0.00000016 0.00000040 -0.00000092"/>
         <geom class="visual" type="mesh" mesh="rr_hip"/>
         <geom class="servo" type="mesh" mesh="rr_pitch_servo"/>
         <geom class="collision" type="box" size="0.01536 0.01650 0.02560" pos="0.00000 -0.04000 -0.04750"/>
         <body name="rr_thigh" pos="0.00000 -0.04000 -0.03000">
-          <joint name="rr_pitch" axis="0 1 0" range="-1.3663 1.3663"/>
-          <inertial pos="-0.000032 -0.000333 -0.051593" mass="0.10373" fullinertia="0.00006978 0.00006220 0.00002338 0.00000000 0.00000006 0.00000076"/>
+          <joint name="rr_pitch" axis="0 1 0" range="-1.0172 1.0172"/>
+          <inertial pos="0.000001 -0.000348 -0.051563" mass="0.12740" fullinertia="0.00009592 0.00009021 0.00003278 -0.00000000 0.00000001 0.00000111"/>
           <geom class="visual" type="mesh" mesh="rr_thigh"/>
           <geom class="servo" type="mesh" mesh="rr_knee_servo"/>
           <geom class="collision" type="box" size="0.01536 0.01650 0.03500" pos="0.00000 0.00000 -0.04400"/>
           <body name="rr_shin" pos="0.00000 0.00000 -0.07500">
-            <joint name="rr_knee" axis="0 1 0" range="-1.8899 1.8899"/>
-            <inertial pos="0.001114 -0.000540 -0.039448" mass="0.05117" fullinertia="0.00003462 0.00002980 0.00001048 -0.00000004 0.00000052 0.00000041"/>
+            <joint name="rr_knee" axis="0 1 0" range="-1.7153 1.7153"/>
+            <inertial pos="-0.000000 -0.000675 -0.035837" mass="0.05945" fullinertia="0.00004433 0.00003860 0.00001489 -0.00000000 -0.00000000 0.00000054"/>
             <geom class="visual" type="mesh" mesh="rr_shin"/>
             <geom class="collision" type="capsule" size="0.01200" fromto="0.00000 0.00000 -0.00800 0.00000 0.00000 -0.06900"/>
             <geom name="rr_foot" class="foot" type="sphere" size="0.01300" pos="0.00000 0.00000 -0.08200"/>
