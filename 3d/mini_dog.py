@@ -1924,7 +1924,7 @@ def flat_cradle(front=True):
     - Split horizontally at z = 0 by flat_cradle_halves() so top and bottom halves
       sandwich both servos and clamp together with the four M6 bolts."""
     x_out = FLAT_BOARD_L / 2.0 - FLAT_CRADLE_INSET   # 187.5
-    x_in  = x_out - 61.0                             # 126.5
+    x_in  = x_out - 61.0 - FLAT_CRADLE_WIRE_GAP      # 121.5 (extra 5.0 mm gap for servo wiring)
     z_top = FLAT_CRADLE_TOP_Z                        # 27.5
     hz    = SLEEVE_OUT_W / 2.0                       # 18.36 mm (6.0 mm nominal wall)
     # Center body spanning inner & outer solid M6 piers (|y| <= 21.5 clears roll fork arms)
@@ -1946,9 +1946,10 @@ def flat_cradle(front=True):
         .union(bxc(wx1 - 0.1, wx1 + 3.1, ROLL_Y + S_AX + CLR - 0.1, wy_out + 0.1, -hz - 0.1, hz + 0.1))
     )
     s = s.union(wing).union(mirY(wing)).union(front_blk).union(mirY(front_blk))
-    # Hollow central cavity between the solid piers (keeps 13.65 mm inner & 11.65 mm outer piers)
-    x_cav0 = ROLL_X - S_H / 2.0 - CLR                # 140.15
-    x_cav1 = ROLL_X + S_H / 2.0 + CLR                # 175.85
+    # Hollow central cavity between the solid piers (keeps 13.65 mm inner & 11.65 mm outer piers,
+    # with an extra FLAT_CRADLE_WIRE_GAP = 5.0 mm behind the servos -> 6.35 mm to sleeve face)
+    x_cav0 = ROLL_X - S_H / 2.0 - CLR - FLAT_CRADLE_WIRE_GAP  # 135.15
+    x_cav1 = ROLL_X + S_H / 2.0 + CLR                         # 175.85
     s = s.cut(bxc(x_cav0, x_cav1, -21.6, 21.6, -(S_W/2 + CLR), S_W/2 + CLR))
     # Vertical (in +X print) central cable tunnel through the inner pier, clear of inner M6 holes
     s = s.cut(bxc(x_in - 1.0, x_cav0 + 1.0, -8.5, 8.5, -8.5, 8.5))
@@ -2063,13 +2064,14 @@ FLAT_BOARD_HOLE_D    = 6.0
 FLAT_CRADLE_INSET    = 10.0
 FLAT_CRADLE_TOP_RISE = 10.0                    # extra height above servo wings for hip-roll clearance
 FLAT_CRADLE_TOP_Z    = 17.5 + FLAT_CRADLE_TOP_RISE   # 27.5 mm -> +20 deg free outward roll
-# Hole offsets from each short end (dx_from_end, y), matching flipped (mirX) 3d/out/cradle.stl
-# (61 x 105 x 35 mm; symmetric 47 x 30 mm rectangle; shifted inboard by FLAT_CRADLE_INSET):
+FLAT_CRADLE_WIRE_GAP = 5.0                     # extra gap between rear pier and sleeve for servo wiring
+# Hole offsets from each short end (dx_from_end, y), matching split cradle (66 x 113.2 mm;
+# 52 x 30 mm rectangle; shifted inboard by FLAT_CRADLE_INSET + FLAT_CRADLE_WIRE_GAP on rear):
 FLAT_CRADLE_HOLES = (
     (7.0 + FLAT_CRADLE_INSET, -15.0),
     (7.0 + FLAT_CRADLE_INSET,  15.0),
-    (54.0 + FLAT_CRADLE_INSET, -15.0),
-    (54.0 + FLAT_CRADLE_INSET,  15.0),
+    (54.0 + FLAT_CRADLE_INSET + FLAT_CRADLE_WIRE_GAP, -15.0),
+    (54.0 + FLAT_CRADLE_INSET + FLAT_CRADLE_WIRE_GAP,  15.0),
 )
 
 def flat_chassis_board(z0=0.0):
